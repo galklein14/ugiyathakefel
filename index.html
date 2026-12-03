@@ -209,23 +209,23 @@ background:repeating-linear-gradient(90deg,#e2457a 0 7px,#c93266 7px 9px,#ee6b96
 .supbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--pink);color:var(--pink);background:var(--card);font:600 15px Rubik,sans-serif;text-decoration:none;white-space:nowrap}
 .supbtn:hover{background:var(--pink);color:#fff}
 .supline{margin:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
-#intro{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#0b0820;overflow:hidden;cursor:pointer;outline:none}
+#intro{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#fff3f6;overflow:hidden;cursor:pointer;outline:none}
 #intro.out{animation:i-off .45s steps(6) forwards}
 @keyframes i-off{to{clip-path:inset(50% 0 50% 0);filter:brightness(3)}}
-#intro::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#2a1850 0%,#0b0820 70%);}
-#intro::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px 4px);mix-blend-mode:multiply}
+#intro::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#ffe1ea 0%,#ffc2d5 75%,#f7a3bf 100%);}
+#intro::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(226,69,122,.10) 0 2px,transparent 2px 4px);mix-blend-mode:multiply}
 .i-crt{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.4vh,20px);padding:16px;max-height:100%}
 .i-logo{font:800 clamp(38px,10vw,72px)/1 Rubik,sans-serif;letter-spacing:.02em;
-  background:linear-gradient(180deg,#fff7c2 0 22%,#ffd23f 22% 44%,#ff8c2b 44% 62%,#ff4f8b 62% 80%,#b3367a 80%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(3px 3px 0 #2b0d3d) drop-shadow(3px 3px 0 #00e5ff);animation:i-in .9s steps(9) both}
+  background:linear-gradient(180deg,#ff8fb3 0 26%,#f2709c 26% 50%,#e2457a 50% 74%,#b02a5b 74%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(3px 3px 0 #fff) drop-shadow(3px 3px 0 #4a2418);animation:i-in .9s steps(9) both}
 @keyframes i-in{from{transform:translateY(-60vh)}}
-#i-cv{width:min(84vw,52vh,430px);height:auto;aspect-ratio:135/149;image-rendering:pixelated;image-rendering:crisp-edges;border:4px solid #ffd23f;box-shadow:0 0 0 4px #2b0d3d,0 0 30px #ff4f8b88;background:#14103a}
-.i-start{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font:800 clamp(20px,5vw,28px) Rubik,sans-serif;text-shadow:2px 2px 0 #b3367a}
-.i-start:focus-visible{outline:3px dashed #00e5ff;outline-offset:6px}
-.i-en{font:700 clamp(13px,3.4vw,16px)/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.35em;color:#00e5ff;text-shadow:2px 2px 0 #2b0d3d}
+#i-cv{width:min(84vw,52vh,430px);height:auto;aspect-ratio:135/149;image-rendering:pixelated;image-rendering:crisp-edges;border:4px solid #e2457a;box-shadow:0 0 0 4px #4a2418,0 8px 30px #b02a5b55;background:#fff3f6}
+.i-start{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:#e2457a;font:800 clamp(20px,5vw,28px) Rubik,sans-serif;text-shadow:2px 2px 0 #fff,3px 3px 0 #4a2418}
+.i-start:focus-visible{outline:3px dashed #e2457a;outline-offset:6px}
+.i-en{font:700 clamp(13px,3.4vw,16px)/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.35em;color:#b02a5b;text-shadow:2px 2px 0 #fff}
 .i-blink{animation:i-bl 1s steps(1) infinite}
 @keyframes i-bl{50%{opacity:0}}
-.i-cr{color:#a99bd6;font:600 13px Rubik,sans-serif}
+.i-cr{color:#8a5a4c;font:600 13px Rubik,sans-serif}
 @media (prefers-reduced-motion:reduce){.i-logo,.i-blink,#intro.out{animation:none}}
 footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .linkbtn{background:none;border:0;color:var(--sky);font:600 15px Rubik,sans-serif;cursor:pointer;min-height:44px;padding:0 8px;text-decoration:underline}
@@ -1065,15 +1065,15 @@ function intro(){const el=$('#intro'),cv=$('#i-cv');if(!el||!cv)return;const g=c
   const gy=16,cell=(r,c)=>[O+c*(C+1),gy+r*(C+1)];
   const order=[];for(let d=0;d<19;d++)for(let r=0;r<10;r++){const c=d-r;if(c>=0&&c<10)order.push([r,c])}
   const t0=performance.now(),DROP=380,GAP=28;let score=0,done=false,raf;
-  function frame(now){const el2=now-t0;g.fillStyle='#14103a';g.fillRect(0,0,135,149);
+  function frame(now){const el2=now-t0;g.fillStyle='#fff3f6';g.fillRect(0,0,135,149);
     score=0;const land=[];
     order.forEach(([r,c],k)=>{const st=k*GAP,p=reduce?1:Math.min(1,Math.max(0,(el2-st)/DROP));land.push(p);if(p>=1)score+=(r+1)*(c+1)});
-    txt('SCORE',2,3,'#00e5ff');txt(pad(score,5),24,3,'#fff');txt('HI',80,3,'#ff4f8b');txt(pad(Math.max(hs,score),5),90,3,'#ffd23f');
-    for(let r=0;r<10;r++)for(let c=0;c<10;c++){const[x,y]=cell(r,c);g.fillStyle=(r+c)%2?'#221a55':'#2a2063';g.fillRect(x,y,C,C);
-      const n=String((r+1)*(c+1));txt(n,x+Math.round((C-n.length*4+1)/2),y+4,(r===0||c===0)?'#ff8cb3':'#4b3f8f')}
+    txt('SCORE',2,3,'#b02a5b');txt(pad(score,5),24,3,'#4a2418');txt('HI',80,3,'#e2457a');txt(pad(Math.max(hs,score),5),90,3,'#4a2418');
+    for(let r=0;r<10;r++)for(let c=0;c<10;c++){const[x,y]=cell(r,c);g.fillStyle=(r+c)%2?'#ffd1df':'#ffe3ec';g.fillRect(x,y,C,C);
+      const n=String((r+1)*(c+1));txt(n,x+Math.round((C-n.length*4+1)/2),y+4,(r===0||c===0)?'#e2457a':'#f0a3bd')}
     order.forEach(([r,c],k)=>{const p=land[k];if(p<=0)return;const[x,y]=cell(r,c);
       if(p<1){const e=1-Math.pow(1-p,3),yy=-12+(y+12)*e;cookie(x,Math.round(yy))}
-      else{cookie(x,y);const age=el2-(k*GAP+DROP);if(age<120&&!reduce){g.fillStyle='rgba(255,255,255,.55)';g.fillRect(x,y,C,C)}}});
+      else{cookie(x,y);const age=el2-(k*GAP+DROP);if(age<120&&!reduce){g.fillStyle='rgba(255,255,255,.7)';g.fillRect(x,y,C,C)}}});
     if(!done&&(reduce||el2>order.length*GAP+DROP+200)){done=true}
     raf=requestAnimationFrame(frame)}
   raf=requestAnimationFrame(frame);
