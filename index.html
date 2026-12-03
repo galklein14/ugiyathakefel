@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e2457a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>עוגיית הכפל</title>
+<meta name="description" content="עוגיית הכפל: משחק חינמי ובלי פרסומות לתרגול לוח הכפל והחילוק, בטלפון ובמחשב. מגשים של עוגיות, נמלה רעבה, התאמה, מבחנים לפי לוחות ועוגיות מזל.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta property="og:title" content="עוגיית הכפל">
+<meta property="og:description" content="משחק חינמי לתרגול לוח הכפל והחילוק, בטלפון ובמחשב.">
+<meta property="og:image" content="https://ugiyathakefel.com/icons/icon-512.png">
+<link rel="preload" href="/fonts/rubik-hebrew-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* VOICE: warm and playful; timers only where chosen, a real test only in "עוגיות בצרורות"
+   IDEA: a bakery counter - trays of cookies, plates to share, a hungry ant, a pleated curtain hiding the times board
+   PICTURE: live cookies and the ant scene inside each game card
+   COLOUR and TYPE: strawberry-icing pink field, chocolate ink, sky-blue accent; Rubik 800 / 400
+   LAYOUT: profile first, home menu of six games, one game card at a time, the board as a curtain on the left edge */
+@font-face{font-family:Rubik;font-weight:400;font-display:swap;src:url('/fonts/rubik-hebrew-400-normal.woff2') format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Rubik;font-weight:400;font-display:swap;src:url('/fonts/rubik-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Rubik;font-weight:600;font-display:swap;src:url('/fonts/rubik-hebrew-600-normal.woff2') format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Rubik;font-weight:600;font-display:swap;src:url('/fonts/rubik-latin-600-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Rubik;font-weight:800;font-display:swap;src:url('/fonts/rubik-hebrew-800-normal.woff2') format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Rubik;font-weight:800;font-display:swap;src:url('/fonts/rubik-latin-800-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light dark;
+--bg:light-dark(#fff3f6,#24121b);--card:light-dark(#ffffff,#331c27);
+--ink:light-dark(#4a2418,#fbe9ee);--soft:light-dark(#8a5a4c,#d5b3bd);
+--pink:#e2457a;--pink2:light-dark(#ffd1df,#6b2a44);--sky:#1e9ad6;--sky2:light-dark(#d4ecfa,#173b52);--line:light-dark(#f3d3dd,#4d2a3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{background:var(--pink);color:#fff;padding:10px max(4vw,16px) 10px max(4vw,62px);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.home{background:none;border:0;color:#fff;cursor:pointer;flex:1;text-align:start;padding:0;min-width:150px}
+header h1{margin:0;font-weight:800;font-size:clamp(24px,4vw,36px);line-height:1.05}
+.jar,.icon{display:flex;align-items:center;gap:8px;font:600 15px Rubik,sans-serif;background:rgba(255,255,255,.2);color:#fff;padding:0 14px;height:44px;border-radius:999px;border:0}
+.icon{cursor:pointer}
+.jar.bump{animation:bump .45s .2s}
+@keyframes bump{40%{transform:scale(1.18)}100%{transform:none}}
+.wrap{max-width:1000px;margin:0 auto;padding:20px max(4vw,16px) 30px max(4vw,60px)}
+.card{background:var(--card);border-radius:24px;padding:clamp(16px,3vw,28px);box-shadow:0 2px 0 var(--line),0 10px 30px rgba(120,30,60,.08)}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h3{margin:0;font-size:22px;font-weight:800;line-height:1.15}
+.sub,.note{color:var(--soft);font-size:15px;margin:0 0 12px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin:18px 0}
+.mode{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:start;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:22px;padding:18px;cursor:pointer;font:inherit;transition:transform .15s,border-color .15s}
+.mode:hover{transform:translateY(-3px);border-color:var(--pink)}
+.mode.test{border-color:var(--pink2);background:linear-gradient(var(--card),var(--card)) padding-box}
+.mode p{margin:0;font-size:15px;color:var(--soft)}
+.mode svg{width:72px;height:56px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{display:inline-block;background:var(--pink2);font-weight:600;font-size:15px;padding:4px 14px;border-radius:999px}
+.back{height:44px;border-radius:999px;border:2px solid var(--line);background:none;color:var(--ink);font:600 15px Rubik,sans-serif;padding:0 16px;cursor:pointer}
+.story{font-size:19px;margin:12px 0 6px;text-wrap:pretty}
+.eq{font-size:clamp(34px,6vw,48px);font-weight:800;text-align:center;margin:6px 0;direction:ltr;unicode-bidi:isolate}
+.eq.huge{font-size:clamp(44px,10vw,80px)}
+.slot{display:inline-block;min-width:1.6em;padding:0 .2em;border-bottom:5px solid var(--pink);color:var(--pink)}
+.slot.good{color:var(--sky);border-color:var(--sky)}
+.viz{min-height:160px;display:flex;justify-content:center;align-items:center;padding:14px;border-radius:18px;background:var(--bg);margin:10px 0;overflow-x:auto}
+.empty{color:var(--soft);font-size:15px;text-align:center}
+.msg{min-height:1.7em;text-align:center;font-weight:600;font-size:18px}
+.pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:460px;margin:10px auto 0;direction:ltr;transition:opacity .2s;touch-action:manipulation}
+.kbd{text-align:center;font-size:14px;color:var(--soft);margin:8px 0 0}
+@media(hover:none){.kbd{display:none}}
+.pad.off{opacity:.4;pointer-events:none}
+.pad button,.btn{height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 22px Rubik,sans-serif;cursor:pointer;touch-action:manipulation}
+.pad .w2{grid-column:span 2;font-size:18px}.pad .w3{grid-column:span 3;font-size:18px;background:var(--pink);border-color:var(--pink);color:#fff}
+.pad button:active,.btn:active{transform:translateY(1px)}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.btn{font-size:18px;padding:0 22px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.main{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.alt{border-color:var(--sky);color:var(--sky)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.big{height:60px;font-size:22px;padding:0 36px;display:flex;margin:18px auto 0;width:fit-content}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.done{background:var(--pink)}.dots i.now{outline:2px solid var(--pink);outline-offset:2px}
+.ck{--s:28px;width:var(--s);height:var(--s);border-radius:50%;flex:none;display:inline-block;
+background:radial-gradient(circle at 30% 35%,#4a2516 0 8%,transparent 9%),radial-gradient(circle at 66% 32%,#4a2516 0 7%,transparent 8%),radial-gradient(circle at 56% 68%,#4a2516 0 9%,transparent 10%),radial-gradient(circle at 28% 72%,#4a2516 0 6%,transparent 7%),radial-gradient(circle at 38% 32%,#f7cd8a,#d98b3a 78%);
+box-shadow:inset -2px -3px 0 rgba(0,0,0,.14),0 2px 3px rgba(80,30,10,.25);animation:pop .3s both}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.shake{animation:shake .35s}
+@media(prefers-reduced-motion:reduce){.ck,.shake{animation:none}.mode,#curtain,#ant{transition:none}}
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%}
+.tray{display:grid;gap:6px;padding:12px 14px;background:linear-gradient(#d4d7dd,#aeb2bb);border-radius:12px;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 4px 0 #8b8f98}
+.row{display:flex;gap:4px;align-items:center}
+.row b{font-size:14px;min-width:2.4em;text-align:center;color:#2f3238;background:rgba(255,255,255,.7);border-radius:8px;direction:ltr}
+.plates{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.plate{background:#fff;border:3px solid #f0d5dd;border-radius:50%;padding:12px;display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-content:center;width:110px;height:110px;box-shadow:0 3px 0 #e6bfcb}
+.plate .ck{--s:15px}
+.say{font-size:16px;color:var(--soft);text-align:center;text-wrap:balance}
+.e{direction:ltr;unicode-bidi:isolate;display:inline-block;font-weight:600;color:var(--ink)}
+.field{display:block;margin:14px 0;font-weight:600}
+.field input[type=range]{display:block;width:100%;height:44px;accent-color:var(--pink)}
+.field input[type=text],.field input[type=email],.field textarea,.linkbox{display:block;width:100%;min-height:48px;font:16px Rubik,sans-serif;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);margin-top:4px}
+.field textarea{min-height:150px;resize:vertical;line-height:1.5}
+.field input[type=email],.linkbox{direction:ltr;text-align:left}
+.field small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips button{min-width:48px;height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 17px Rubik,sans-serif;cursor:pointer}
+.chips button.on{background:var(--sky);border-color:var(--sky);color:#fff}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600;margin-top:10px}
+.bar{height:14px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:100%;background:var(--pink);border-radius:999px}
+.scene{display:block;width:100%;max-width:520px;margin:0 auto;height:auto}
+#ant{transition:transform .35s ease,opacity .6s}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.pl{border-radius:18px;padding:4px 16px;border:3px solid var(--pink2)}
+.pl.p2{border-color:var(--sky2)}
+.scores{display:flex;gap:10px;margin-top:12px}
+.scores div{flex:1;border-radius:16px;padding:10px 14px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;border:3px solid transparent}
+.scores div b{font-size:26px;line-height:1}
+.scores .a.on{border-color:var(--pink)}.scores .b.on{border-color:var(--sky)}
+.ready{text-align:center;padding:30px 0 10px}
+#d-play.pB .bar i,#d-play.pB .pad .w3{background:var(--sky);border-color:var(--sky)}
+#d-play.pB .slot{border-color:var(--sky)}
+.mboard{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(44px,16vw,170px);margin-top:14px;padding:6px 0}
+.mcol{display:flex;flex-direction:column;gap:12px;position:relative;z-index:1}
+.mc{height:62px;border-radius:16px;border:3px solid var(--line);background:var(--card);color:var(--ink);font:800 clamp(20px,4vw,28px) Rubik,sans-serif;cursor:pointer;touch-action:manipulation}
+.mc.sel{border-color:var(--sky);background:var(--sky2)}
+.mc.ok{border-color:var(--c);background:var(--c);color:#fff;cursor:default}
+#m-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.roster{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.roster button{height:46px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 17px Rubik,sans-serif;cursor:pointer}
+.roster button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.classcard{background:var(--sky2);border-radius:16px;padding:12px 16px;font-weight:600;margin:10px 0}
+.classcard small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.hist{width:100%;border-collapse:collapse;font-size:15px}
+.hist th,.hist td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:start}
+.hist td.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:14px 0}
+.stat{background:var(--bg);border-radius:18px;padding:14px 16px}
+.stat b{display:block;font-size:clamp(34px,6vw,48px);line-height:1.05;font-weight:800;color:var(--pink);font-variant-numeric:tabular-nums}
+.stat span{color:var(--soft);font-size:15px}
+.brow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.brow .track{height:12px;background:var(--line);border-radius:999px;overflow:hidden}
+.brow .track i{display:block;height:100%;background:var(--sky);border-radius:999px}
+.brow .n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mist{list-style:none;padding:0;margin:6px 0;display:flex;flex-wrap:wrap;gap:8px}
+.mist li{background:var(--bg);border-radius:12px;padding:6px 12px;font-size:15px}
+.sendbox{border:2px dashed var(--line);border-radius:18px;padding:14px 16px;margin-top:16px}
+pre.mailtxt{white-space:pre-wrap;font:14px/1.5 Rubik,sans-serif;background:var(--bg);border-radius:12px;padding:12px;max-height:260px;overflow:auto}
+#curtain{position:fixed;left:0;top:80px;z-index:6;display:flex;direction:ltr;align-items:flex-start;transform:translateX(calc(-100% + 46px));transition:transform .35s ease}
+#curtain.open{transform:none}
+#curtain.open .cpanel{box-shadow:6px 10px 30px rgba(90,20,50,.25)}
+@media(hover:hover) and (pointer:fine){#curtain:hover,#curtain:focus-within{transform:none}#curtain:hover .cpanel,#curtain:focus-within .cpanel{box-shadow:6px 10px 30px rgba(90,20,50,.25)}}
+body.locked #curtain,body.locked #curtain:hover,body.locked #curtain:focus-within,body.locked #curtain.open{transform:translateX(calc(-100% + 46px))}
+body.locked .ctab{filter:grayscale(.7);cursor:not-allowed}
+.cpanel{direction:rtl;width:min(450px,calc(100vw - 54px));background:var(--card);border-radius:0 0 22px 0;padding:16px;max-height:calc(100vh - 96px);overflow:auto;transition:box-shadow .35s;border-top:8px solid var(--pink)}
+.ctab{writing-mode:vertical-rl;width:46px;padding:20px 0;border:0;border-radius:0 16px 16px 0;color:#fff;font:800 18px Rubik,sans-serif;cursor:pointer;margin-top:24px;
+background:repeating-linear-gradient(90deg,#e2457a 0 7px,#c93266 7px 9px,#ee6b96 9px 14px);box-shadow:4px 4px 14px rgba(90,20,50,.25)}
+.ctop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ctop h2{font-size:26px;margin:0}
+.x{height:40px;border-radius:999px;border:2px solid var(--line);background:none;color:var(--ink);font:600 14px Rubik,sans-serif;padding:0 14px;cursor:pointer}
+.resetrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.resetrow .sub{margin:0}
+#reset.warn{background:var(--pink);border-color:var(--pink);color:#fff}
+.readout{text-align:center;font-weight:800;font-size:26px;min-height:44px;margin:6px 0;color:var(--pink)}
+.readout.hintx{font-size:15px;font-weight:400;color:var(--soft)}
+.board{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;direction:ltr}
+.board button,.board span{aspect-ratio:1;border-radius:6px;font:600 clamp(11px,2.6vw,14px) Rubik,sans-serif;display:grid;place-items:center;border:0;padding:0}
+.board span{color:var(--soft);background:transparent}.board span.on{color:var(--pink);font-weight:800}
+.board span.hl{background:var(--sky2);color:var(--ink)}
+.board button{background:var(--bg);color:var(--soft);cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+.board button.m1{background:var(--pink2);color:var(--ink)}
+.board button.m2{background:var(--pink);color:#fff}
+.board button.hl{box-shadow:inset 0 0 0 2px var(--sky)}
+.board button.cross{background:var(--sky);color:#fff;box-shadow:none;transform:scale(1.12)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin:10px 0 4px}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-inline-end:5px;box-shadow:inset 0 0 0 1px var(--line)}
+#explore{margin-top:10px;padding:12px;border-radius:16px;background:var(--bg);font-size:15px}
+.fam{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;direction:ltr;font-weight:600;font-size:18px;text-align:center;margin-top:8px}
+.mini{display:grid;gap:3px;justify-content:center;margin:8px auto}
+.mini i{width:10px;height:10px;border-radius:50%;background:#d98b3a}
+.over{position:fixed;inset:0;background:rgba(40,10,25,.55);display:none;place-items:center;padding:16px;z-index:9}
+.over.show{display:grid}
+.over{transition:opacity .4s}.over.wait{opacity:0;pointer-events:none}
+.over .card{max-width:460px;width:100%;text-align:center}
+.over h2{color:var(--pink)}
+.prizes{background:var(--bg);border-radius:16px;padding:6px 14px;margin:10px 0}.prizes p{margin:8px 0;font-weight:600}.prizes p:last-child{color:var(--pink)}
+#jarfx{position:fixed;inset:0;z-index:20;display:none;place-items:center;pointer-events:none;background:rgba(40,10,25,.28);transition:opacity .3s}
+#jarfx.show{display:grid}#jarfx.out{opacity:0}
+.jw{position:relative;width:230px;height:300px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.25))}
+.jw svg{position:absolute;inset:0;width:100%;height:100%}
+.jc{position:absolute;inset:0}
+.jc .ck{position:absolute;left:0;top:0;--s:38px;transform:translate(var(--x),var(--y)) rotate(var(--r))}
+.jc .still{animation:none}
+.jc .fall{animation:fall .55s cubic-bezier(.45,0,.7,1.25) both}
+@keyframes fall{0%{transform:translate(var(--x0),-230px) rotate(-120deg);opacity:0}15%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.jw .plus{position:absolute;top:-64px;left:0;right:0;text-align:center;font:800 46px Rubik,sans-serif;color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.35)}
+.jw .lbl{position:absolute;bottom:-48px;left:-40px;right:-40px;text-align:center;font:800 22px Rubik,sans-serif;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+@media(prefers-reduced-motion:reduce){.jc .fall{animation:none}}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:12px 0;line-height:1.5}
+.consent input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--pink)}
+.consent a,.field small a,footer a{color:var(--sky)}
+.vrow{display:flex;gap:8px;margin:8px 0}
+.vcode{flex:1;min-width:0;height:52px;font:800 24px Rubik,sans-serif;letter-spacing:.3em;text-align:center;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);direction:ltr}
+.box{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:16px 0}
+/* support */
+.supbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--pink);color:var(--pink);background:var(--card);font:600 15px Rubik,sans-serif;text-decoration:none;white-space:nowrap}
+.supbtn:hover{background:var(--pink);color:#fff}
+.supline{margin:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+#intro{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#0b0820;overflow:hidden;cursor:pointer;outline:none}
+#intro.out{animation:i-off .45s steps(6) forwards}
+@keyframes i-off{to{clip-path:inset(50% 0 50% 0);filter:brightness(3)}}
+#intro::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#2a1850 0%,#0b0820 70%);}
+#intro::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px 4px);mix-blend-mode:multiply}
+.i-crt{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.4vh,20px);padding:16px;max-height:100%}
+.i-logo{font:800 clamp(38px,10vw,72px)/1 Rubik,sans-serif;letter-spacing:.02em;
+  background:linear-gradient(180deg,#fff7c2 0 22%,#ffd23f 22% 44%,#ff8c2b 44% 62%,#ff4f8b 62% 80%,#b3367a 80%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(3px 3px 0 #2b0d3d) drop-shadow(3px 3px 0 #00e5ff);animation:i-in .9s steps(9) both}
+@keyframes i-in{from{transform:translateY(-60vh)}}
+#i-cv{width:min(84vw,52vh,430px);height:auto;aspect-ratio:135/149;image-rendering:pixelated;image-rendering:crisp-edges;border:4px solid #ffd23f;box-shadow:0 0 0 4px #2b0d3d,0 0 30px #ff4f8b88;background:#14103a}
+.i-start{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font:800 clamp(20px,5vw,28px) Rubik,sans-serif;text-shadow:2px 2px 0 #b3367a}
+.i-start:focus-visible{outline:3px dashed #00e5ff;outline-offset:6px}
+.i-en{font:700 clamp(13px,3.4vw,16px)/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.35em;color:#00e5ff;text-shadow:2px 2px 0 #2b0d3d}
+.i-blink{animation:i-bl 1s steps(1) infinite}
+@keyframes i-bl{50%{opacity:0}}
+.i-cr{color:#a99bd6;font:600 13px Rubik,sans-serif}
+@media (prefers-reduced-motion:reduce){.i-logo,.i-blink,#intro.out{animation:none}}
+footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.linkbtn{background:none;border:0;color:var(--sky);font:600 15px Rubik,sans-serif;cursor:pointer;min-height:44px;padding:0 8px;text-decoration:underline}
+.bgrid{--cs:clamp(36px,calc((100vw - 150px)/7),54px);display:grid;gap:5px;direction:ltr;justify-content:center;margin:16px auto 8px}
+.bgrid>*{width:var(--cs);height:var(--cs);border-radius:10px;display:grid;place-items:center;font:800 clamp(15px,3.8vw,21px) Rubik,sans-serif;padding:0;border:0}
+.bgrid .h{color:var(--pink)}.bgrid .corner{color:var(--soft);font-weight:600}
+.bgrid .g,.bgrid .tile{background:var(--pink2);color:var(--ink);box-shadow:0 3px 0 light-dark(#f0aac2,#4a1d31)}
+.bgrid button{cursor:pointer;touch-action:manipulation}
+.bgrid .emp{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--pink)}
+.bgrid .sel{box-shadow:0 0 0 3px var(--sky)!important;background:var(--sky2)}
+.bgrid .bad{background:light-dark(#ffd9d9,#5c2026)!important;color:light-dark(#b3261e,#ffb4ab)!important;box-shadow:inset 0 0 0 2px light-dark(#e8837b,#b3261e)!important}
+.bgrid .ok{background:var(--sky)!important;color:#fff!important;box-shadow:none!important}
+.bgrid .reveal{background:var(--sky2)!important;color:var(--sky)!important;box-shadow:inset 0 0 0 2px var(--sky)!important}
+.btray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:ltr;margin:6px 0 4px;min-height:54px}
+.btray .tile{width:52px;height:52px;border-radius:12px;border:0;font:800 20px Rubik,sans-serif;background:#f2c277;color:#4a2516;box-shadow:0 4px 0 #c98a2e;cursor:pointer;touch-action:manipulation}
+.fortune{display:flex;flex-direction:column;align-items:center;gap:4px;margin:14px 0 4px}
+.fc{width:190px;height:124px;overflow:visible}
+.fc .l,.fc .r{transform-origin:100px 72px;transition:transform .8s cubic-bezier(.3,1.5,.5,1)}
+.fortune.open .l{transform:translate(-30px,12px) rotate(-26deg)}
+.fortune.open .r{transform:translate(30px,12px) rotate(26deg)}
+.slip{background:#fffdf3;color:#3a2a20;border:1px solid #eadbbd;border-radius:6px;padding:0 18px;max-width:440px;text-align:center;font-weight:600;font-size:18px;line-height:1.45;box-shadow:0 4px 12px rgba(0,0,0,.12);transform:scaleX(0);max-height:0;overflow:hidden;transition:transform .5s .6s,max-height .5s .6s,padding .5s .6s}
+.fortune.open .slip{transform:none;max-height:200px;padding:12px 18px}
+@media(prefers-reduced-motion:reduce){.fc .l,.fc .r,.slip{transition:none}}
+@media(max-width:600px){.wrap{padding-inline:12px 56px}.eq{font-size:34px}.mc{height:56px}.story{font-size:17px}header{padding-inline:12px 58px}.jar{padding:0 10px}.scores div b{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <button class="home" data-go="home" aria-label="לתפריט הראשי"><h1>עוגיית הכפל</h1></button>
+  <button class="icon" id="who" data-go="profile"></button>
+  <div class="jar" title="כל העוגיות שנאפו עד היום"><span class="ck" style="--s:24px;animation:none"></span><span id="jar">0</span></div>
+  <button class="icon" id="mute">צליל</button>
+</header>
+
+<div id="curtain">
+  <div class="cpanel">
+    <div class="ctop"><h2>לוח הכפל שלי</h2><button class="x" id="cclose">סגירה</button></div>
+    <div id="readout" class="readout hintx"></div>
+    <div class="board" id="board"></div>
+    <div class="legend"><span><i style="background:var(--bg)"></i>עוד לא תרגלנו</span><span><i style="background:var(--pink2)"></i>תרגלנו</span><span><i style="background:var(--pink)"></i>כבר בעל פה</span></div>
+    <div class="resetrow"><p class="sub" id="count"></p><button class="x" id="reset">איפוס הלוח</button></div>
+    <div id="explore">לחיצה על משבצת מראה את העוגיות שלה ואת משפחת התרגילים.</div>
+  </div>
+  <button class="ctab" id="ctab" aria-expanded="false">לוח הכפל</button>
+</div>
+
+<main class="wrap">
+<section id="s-profile" class="screen card" hidden>
+  <h2>מי משחק היום?</h2>
+  <div class="classcard" id="pr-class" hidden></div>
+  <div id="pr-rosterbox" hidden><div class="field">לחיצה על השם שלך<div class="roster" id="pr-roster"></div></div></div>
+  <label class="field">השם שלי<input type="text" id="pr-name" maxlength="24" autocomplete="off"></label>
+  <div class="field">איך לפנות אליי?<div class="chips" id="pr-g"></div></div>
+  <label class="field">המייל של ההורים <small>לא חובה. אליו יישלחו תוצאות המבחנים, רק כשתבחרו לשלוח. <a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></small><input type="email" id="pr-pe" maxlength="80" autocomplete="email" inputmode="email"></label>
+  <div id="pr-err" class="msg"></div>
+  <button class="btn main big" id="pr-save">יאללה, מתחילים</button>
+  <div id="pr-histbox" hidden><h3 style="margin-top:22px">המבחנים שלי</h3><table class="hist"><thead><tr><th>תאריך</th><th>לוחות</th><th>נכונות</th><th>עוגיות</th></tr></thead><tbody id="pr-hist"></tbody></table></div>
+  <div id="pr-move" class="sendbox" hidden>
+    <h3>מעבר למכשיר אחר</h3>
+    <p class="note">רוצים להמשיך בטלפון אחר או במחשב? שולחים לעצמכם את הקישור ופותחים אותו במכשיר החדש. הוא מעביר את השם, הלוח, הצנצנת והמבחנים.</p>
+    <div class="actions"><button class="btn" id="pr-mcopy">העתקת קישור ההעברה</button><a class="btn alt" id="pr-mwa" target="_blank" rel="noopener">שליחה בוואטסאפ</a></div>
+  </div>
+  <p class="note" id="pr-leave" hidden><button class="linkbtn" id="pr-unlink">ניתוק מהכיתה</button></p>
+</section>
+
+<section id="s-home" class="screen" hidden>
+  <h2 id="hello">מה משחקים היום?</h2>
+  <p class="sub">כל תשובה נכונה אופה עוגייה לצנצנת. לוח הכפל מחכה מאחורי הווילון הוורוד בצד שמאל.</p>
+  <div class="modes">
+    <button class="mode" data-go="practice"><svg viewBox="0 0 72 56"><rect x="4" y="30" width="64" height="20" rx="6" fill="#c3c7ce"/><circle cx="18" cy="28" r="9" fill="#e0a052"/><circle cx="36" cy="28" r="9" fill="#e0a052"/><circle cx="54" cy="28" r="9" fill="#e0a052"/><circle cx="16" cy="26" r="2" fill="#4a2516"/><circle cx="38" cy="30" r="2" fill="#4a2516"/><circle cx="52" cy="25" r="2" fill="#4a2516"/></svg><h3>זלילה מתרגלת</h3><p>תרגילים על מגשים וצלחות, עם רמזים מצוירים ובלי שעון.</p></button>
+    <button class="mode" data-go="ant"><svg viewBox="0 0 72 56"><circle cx="26" cy="30" r="20" fill="#e0a052"/><circle cx="46" cy="22" r="8" fill="var(--card)"/><circle cx="46" cy="36" r="7" fill="var(--card)"/><ellipse cx="64" cy="40" rx="7" ry="5" fill="#3a2219"/><circle cx="54" cy="38" r="4" fill="#3a2219"/><path d="M53 34q-3-8-7-9" stroke="#3a2219" stroke-width="2" fill="none"/></svg><h3>זלילת עוגיות</h3><p>עונים לפני שהנמלה גומרת את העוגייה. בכל ביס היא גדלה.</p></button>
+    <button class="mode" data-go="duel"><svg viewBox="0 0 72 56"><circle cx="20" cy="20" r="10" fill="#e2457a"/><rect x="8" y="32" width="24" height="18" rx="9" fill="#e2457a"/><circle cx="52" cy="20" r="10" fill="#1e9ad6"/><rect x="40" y="32" width="24" height="18" rx="9" fill="#1e9ad6"/></svg><h3>ראש בראש</h3><p>שני שחקנים בתורות. טעות אחת מותרת, אבל התיקון שווה רק חצי נקודה.</p></button>
+    <button class="mode" data-go="match"><svg viewBox="0 0 72 56"><rect x="2" y="6" width="20" height="12" rx="4" fill="#ffd1df"/><rect x="2" y="24" width="20" height="12" rx="4" fill="#ffd1df"/><rect x="50" y="6" width="20" height="12" rx="4" fill="#d4ecfa"/><rect x="50" y="24" width="20" height="12" rx="4" fill="#d4ecfa"/><path d="M22 12L50 30M22 30L50 12" stroke="#e2457a" stroke-width="3"/></svg><h3>התאמה</h3><p>מחברים כל תרגיל לתשובה שלו בקו.</p></button>
+    <button class="mode" data-go="champ"><svg viewBox="0 0 72 56"><path d="M22 8h28v10a14 14 0 0 1-28 0z" fill="#f0b429"/><path d="M22 12h-8a8 8 0 0 0 9 10M50 12h8a8 8 0 0 1-9 10" stroke="#f0b429" stroke-width="3" fill="none"/><rect x="32" y="30" width="8" height="10" fill="#f0b429"/><rect x="24" y="40" width="24" height="8" rx="3" fill="#c98a12"/></svg><h3 data-m="אלוף הכפל">אלופת הכפל</h3><p>תרגול בעל פה: רואים תרגיל ומקלידים את התשובה מהר.</p></button>
+    <button class="mode test" data-go="test"><svg viewBox="0 0 72 56"><circle cx="24" cy="32" r="13" fill="#e0a052"/><circle cx="48" cy="32" r="13" fill="#e0a052"/><circle cx="36" cy="22" r="13" fill="#eab06a"/><path d="M14 40q22 14 44 0" stroke="#e2457a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M36 44l-7 9M36 44l7 9" stroke="#e2457a" stroke-width="4" stroke-linecap="round"/></svg><h3>עוגיות בצרורות</h3><p>מבחן: 30 שניות לכל שאלה, בלי לוח הכפל, ובסוף שולחים את התוצאות.</p></button>
+  </div>
+  <div class="card">
+    <h3>אילו לוחות לתרגל?</h3>
+    <div class="chips" id="chips"></div>
+    <p class="note">אפשר להתחיל מהלוחות הקלים (2, 5, 10) ולהוסיף בהדרגה. הבחירה חלה על המשחקים בלי בחירת לוחות משלהם.</p>
+    <details><summary>להורים</summary><p class="note">בזלילה מתרגלת אין שעון ואין הורדת נקודות: אחרי טעות ראשונה מופיע ציור לספירה, ואחרי טעות שנייה התשובה מוסברת. בזלילת עוגיות ובראש בראש הזמן נבחר מראש (עד 45 שניות). "עוגיות בצרורות" הוא מבחן: 30 שניות לשאלה, לוח הכפל נעול, ובסוף אפשר לפתוח מייל מוכן עם התוצאות לפי לוחות. המייל יוצא רק כשלוחצים "שליחה" באפליקציית המייל. תרגיל שנפתר נכון פעמיים בלי עזרה נצבע בלוח בוורוד מלא. בווילון יש כפתור איפוס, שמוחק את ההתקדמות בלוח, מרוקן את הצנצנת ומוחק את טבלת המבחנים. הכול נשמר בדפדפן הזה בלבד.</p><p class="note">עוגיית הכפל חינמית ובלי פרסומות, ונבנתה בהתנדבות. רוצים לעזור לה להמשיך לגדול?</p><p><a class="supbtn" href="https://links.payboxapp.com/XXm4AqIhx8b" target="_blank" rel="noopener noreferrer"><span class="ck" style="--s:20px;animation:none"></span>תמיכה במשחק בפייבוקס</a></p></details>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>צלילים</h3>
+    <p class="note">לחיצה על צליל משמיעה אותו ובוחרת בו לתשובה נכונה.</p>
+    <div class="chips" id="snd"></div>
+    <button class="linkbtn" id="snd-wrong">השמעת הצליל לתשובה לא נכונה</button>
+  </div>
+</section>
+
+<section id="s-teacher" class="screen card" hidden>
+  <div class="top"><span class="tag">אזור המורה</span><button class="back" data-go="home">לתפריט</button></div>
+  <p class="story">ממלאים את פרטי הכיתה ומקבלים קישור אישי לכיתה. תלמיד שנכנס מהקישור בוחר את שמו מהרשימה, ותוצאות המבחנים שלו נשלחות גם אליכם במייל.</p>
+  <div class="two">
+    <label class="field">שם המורה<input type="text" id="tc-t" maxlength="40"></label>
+    <label class="field">המייל שלך <small>לכאן יגיעו תוצאות המבחנים</small><input type="email" id="tc-e" maxlength="80" inputmode="email"></label>
+    <label class="field">שם הכיתה<input type="text" id="tc-c" maxlength="30" placeholder="למשל ג׳2"></label>
+    <label class="field">בית הספר<input type="text" id="tc-s" maxlength="50"></label>
+    <label class="field">עיר<input type="text" id="tc-y" maxlength="30"></label>
+  </div>
+  <label class="field">רשימת התלמידים <small>שם אחד בכל שורה. מומלץ שם פרטי ואות ראשונה של שם המשפחה בלבד, כי הרשימה נשמרת בתוך הקישור.</small><textarea id="tc-r"></textarea></label>
+  <div id="tc-err" class="msg"></div>
+  <div id="tc-verify" class="sendbox" hidden></div>
+  <button class="btn main big" id="tc-make">יצירת קישור לכיתה</button>
+  <div id="tc-out" hidden>
+    <label class="field">הקישור לכיתה<input class="linkbox" id="tc-link" readonly></label>
+    <div class="actions"><button class="btn main" id="tc-copy">העתקת הקישור</button><a class="btn alt" id="tc-wa" target="_blank" rel="noopener">שליחה בוואטסאפ</a></div>
+    <p class="note">שלחו את הקישור להורים. תוצאות המבחנים יגיעו אליכם רק כשהמשפחה לוחצת "שליחה" במייל שנפתח בסוף המבחן. כדאי לפתוח את הקישור פעם אחת בעצמכם לבדיקה.</p>
+  </div>
+  <p class="note" style="margin-top:18px">המשחק חינמי לכל הכיתות ובלי פרסומות. אם הוא עוזר לכם בכיתה, אפשר לתמוך בו:</p>
+  <p><a class="supbtn" href="https://links.payboxapp.com/XXm4AqIhx8b" target="_blank" rel="noopener noreferrer"><span class="ck" style="--s:20px;animation:none"></span>תמיכה במשחק בפייבוקס</a></p>
+</section>
+
+<section id="s-practice" class="screen card" hidden>
+  <div class="top"><span class="tag" id="p-tag"></span><button class="back" data-go="home">לתפריט</button></div>
+  <p id="p-story" class="story"></p>
+  <div id="p-eq" class="eq"></div>
+  <div id="p-viz" class="viz"></div>
+  <div id="p-msg" class="msg" aria-live="polite"></div>
+  <div class="actions"><button class="btn alt" id="p-hint">רמז: ציור עוגיות</button><button class="btn main" id="p-next" hidden>לתרגיל הבא</button></div>
+  <div class="padbox"></div>
+  <div class="dots" id="p-dots"></div>
+</section>
+
+<section id="s-ant" class="screen card" hidden>
+  <div class="top"><span class="tag">זלילת עוגיות</span><button class="back" data-go="home">לתפריט</button></div>
+  <div id="a-setup">
+    <p class="story">נמלה רעבה נכנסה למאפייה! צריך לענות על התרגיל לפני שהיא גומרת לאכול את העוגייה. בכל ביס היא גדלה.</p>
+    <label class="field">כמה זמן יש לכל עוגייה? <b id="a-tv"></b> שניות<input type="range" id="a-time" min="10" max="45" step="5"></label>
+    <button class="btn main big" id="a-go">מתחילים</button>
+  </div>
+  <div id="a-play" hidden>
+    <div class="hud"><span id="a-score"></span><span><b id="a-sec"></b> שניות</span></div>
+    <div class="bar"><i id="a-bar"></i></div>
+    <svg class="scene" viewBox="0 0 360 215" role="img" aria-label="נמלה אוכלת עוגייה">
+      <defs>
+        <radialGradient id="dough" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#f7cd8a"/><stop offset="1" stop-color="#d4842f"/></radialGradient>
+        <mask id="bm" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="215"><rect width="360" height="215" fill="#fff"/><g id="bites"></g></mask>
+      </defs>
+      <ellipse cx="180" cy="200" rx="170" ry="10" fill="#000" opacity=".08"/>
+      <g mask="url(#bm)">
+        <circle cx="140" cy="110" r="85" fill="url(#dough)"/>
+        <circle cx="140" cy="110" r="82" fill="none" stroke="#b86c22" stroke-width="4" opacity=".35"/>
+        <g fill="#4a2516"><ellipse cx="105" cy="75" rx="9" ry="7"/><ellipse cx="160" cy="62" rx="8" ry="6"/><ellipse cx="130" cy="115" rx="10" ry="8"/><ellipse cx="185" cy="105" rx="8" ry="7"/><ellipse cx="95" cy="135" rx="7" ry="6"/><ellipse cx="150" cy="160" rx="9" ry="7"/><ellipse cx="200" cy="145" rx="7" ry="6"/><ellipse cx="75" cy="100" rx="6" ry="5"/></g>
+      </g>
+      <g id="ant">
+        <path d="M6 -14L-6 0M14 -13L13 0M22 -14L33 0M4 -14L-10 -2M16 -13L20 -1M26 -15L40 -3" stroke="#2b1a14" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <ellipse cx="40" cy="-22" rx="20" ry="14" fill="#3a2219"/>
+        <ellipse cx="34" cy="-28" rx="8" ry="4" fill="#fff" opacity=".18"/>
+        <ellipse cx="15" cy="-20" rx="10" ry="8" fill="#3a2219"/>
+        <circle cx="-6" cy="-24" r="11" fill="#3a2219"/>
+        <circle cx="-9" cy="-28" r="3.4" fill="#fff"/><circle cx="-10" cy="-28" r="1.7" fill="#000"/>
+        <path d="M-8 -33Q-14 -48 -25 -50M-2 -34Q-3 -51 -12 -57M-15 -19l-6 4" stroke="#3a2219" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <div id="a-eq" class="eq"></div>
+    <div id="a-msg" class="msg" aria-live="polite"></div>
+    <div class="padbox"></div>
+    <div class="actions"><button class="btn main" id="a-next" hidden>לעוגייה הבאה</button></div>
+    <div class="dots" id="a-dots"></div>
+  </div>
+</section>
+
+<section id="s-duel" class="screen card" hidden>
+  <div class="top"><span class="tag">ראש בראש</span><button class="back" data-go="home">לתפריט</button></div>
+  <div id="d-setup">
+    <p class="story">שני שחקנים בתורות, עם אותו זמן לתשובה. תשובה נכונה בניסיון הראשון שווה נקודה, ותיקון בניסיון השני שווה חצי נקודה.</p>
+    <div class="two">
+      <div class="pl p1"><label class="field">שם השחקן הוורוד<input type="text" id="d-n1" maxlength="14"></label></div>
+      <div class="pl p2"><label class="field">שם השחקן הכחול<input type="text" id="d-n2" maxlength="14"></label></div>
+    </div>
+    <label class="field">זמן לתשובה לכל שחקן: <b id="d-tv"></b> שניות<input type="range" id="d-t" min="5" max="45" step="5"></label>
+    <div class="field">אילו לוחות?<div class="chips" id="d-k"></div><p class="note" id="d-kn"></p></div>
+    <div class="field">סדר התרגילים<div class="chips" id="d-o"></div></div>
+    <div class="field">כמה תרגילים לכל שחקן?<div class="chips" id="d-r"></div></div>
+    <button class="btn main big" id="d-go">מתחילים</button>
+  </div>
+  <div id="d-scores" class="scores" hidden></div>
+  <div id="d-ready" class="ready" hidden><h2 id="d-who"></h2><p id="d-info" class="sub"></p><button class="btn main big" id="d-start">מוכנים? יאללה!</button></div>
+  <div id="d-play" hidden>
+    <div class="hud"><span id="d-turn"></span><span><b id="d-sec"></b> שניות</span></div>
+    <div class="bar"><i id="d-bar"></i></div>
+    <div id="d-eq" class="eq"></div>
+    <div id="d-msg" class="msg" aria-live="polite"></div>
+    <div class="padbox"></div>
+    <div class="actions"><button class="btn main" id="d-next" hidden>המשך</button></div>
+  </div>
+</section>
+
+<section id="s-match" class="screen card" hidden>
+  <div class="top"><span class="tag">התאמה</span><button class="back" data-go="home">לתפריט</button></div>
+  <p class="story" data-m="חבר כל תרגיל לתשובה שלו: לחץ על כרטיס בצד אחד, ואז על הכרטיס המתאים בצד השני.">חברי כל תרגיל לתשובה שלו: לחצי על כרטיס בצד אחד, ואז על הכרטיס המתאים בצד השני.</p>
+  <div class="hud"><span id="m-info"></span></div>
+  <div class="mboard" id="m-board"><svg id="m-svg"></svg><div class="mcol" id="m-right"></div><div class="mcol" id="m-left"></div></div>
+  <div id="m-msg" class="msg" aria-live="polite"></div>
+  <div class="dots" id="m-dots"></div>
+</section>
+
+<section id="s-champ" class="screen card" hidden>
+  <div class="top"><span class="tag" data-m="אלוף הכפל">אלופת הכפל</span><button class="back" data-go="home">לתפריט</button></div>
+  <div id="c-setup">
+    <p class="story">תרגול בעל פה: רואים תרגיל, מקלידים את התשובה ולוחצים Enter. כמה שיותר מהר!</p>
+    <div class="field">אילו לוחות משתתפים?<div class="chips" id="c-k"></div><p class="note" id="c-cnt"></p></div>
+    <div class="field">סדר התרגילים<div class="chips" id="c-o"></div><p class="note">"לפי הסדר": לוח אחרי לוח, מ-1 עד 10. "מעורבב": כל התרגילים של הלוחות הנבחרים מעורבבים יחד.</p></div>
+    <button class="btn main big" id="c-go">מתחילים</button>
+  </div>
+  <div id="c-play" hidden>
+    <div class="hud"><span id="c-info"></span></div>
+    <div id="c-q" class="eq huge"></div>
+    <div id="c-msg" class="msg" aria-live="polite"></div>
+    <div class="padbox"></div>
+    <div class="actions"><button class="btn main" id="c-next" hidden>לתרגיל הבא</button></div>
+    <div class="dots" id="c-dots"></div>
+  </div>
+</section>
+
+<section id="s-test" class="screen card" hidden>
+  <div class="top"><span class="tag">עוגיות בצרורות · מבחן</span><button class="back" data-go="home" id="x-back">לתפריט</button></div>
+  <div id="x-setup">
+    <p class="story">מבחן! לכל שאלה יש 30 שניות. בזמן המבחן לוח הכפל נעול, ובסוף אפשר לשלוח את התוצאות במייל.</p>
+    <div class="field">על אילו לוחות המבחן?<div class="chips" id="x-k"></div><p class="note" id="x-info"></p></div>
+    <details><summary>כמה עוגיות אפשר לקבל?</summary><p class="note">לוח אחד: 10 שאלות. כל לוח נוסף מוסיף שאלות, עד 30 שאלות על כל 10 הלוחות. במבחן על 1 עד 9 לוחות כל תשובה נכונה שווה 1.5 עוגיות (מעגלים למעלה). במבחן על כל 10 הלוחות כל תשובה נכונה שווה 2 עוגיות, ויש בונוס: בלי טעויות 100 עוגיות, טעות אחת 90, שתיים 85, שלוש 75, ארבע 65, חמש 60.</p></details>
+    <button class="btn main big" id="x-go">מתחילים את המבחן</button>
+  </div>
+  <div id="x-play" hidden>
+    <div class="hud"><span id="x-hud"></span><span><b id="x-sec"></b> שניות</span></div>
+    <div class="bar"><i id="x-bar"></i></div>
+    <div id="x-eq" class="eq huge"></div>
+    <div id="x-msg" class="msg" aria-live="polite"></div>
+    <div class="padbox"></div>
+  </div>
+  <div id="x-res" hidden>
+    <h2 id="x-title" style="margin-top:14px"></h2>
+    <div class="result">
+      <div class="stat"><b id="x-ok"></b><span>תשובות נכונות</span></div>
+      <div class="stat"><b id="x-ck"></b><span>עוגיות לצנצנת</span></div>
+    </div>
+    <h3>לפי לוחות</h3>
+    <div id="x-break"></div>
+    <div id="x-mistbox"><h3 style="margin-top:14px">תרגילים לחזור עליהם</h3><ul class="mist" id="x-mist"></ul></div>
+    <div class="sendbox">
+      <h3>שליחת התוצאות במייל</h3>
+      <label class="field">המייל של ההורים<input type="email" id="x-pe" maxlength="80" inputmode="email"></label>
+      <p class="note" id="x-teacher" hidden></p>
+      <label class="consent"><input type="checkbox" id="x-consent"><span>אני ההורה (או המורה), ואני מאשר/ת לשלוח את תוצאות המבחן במייל ולשמור אותן אצל מפעיל המשחק לצורך מעקב למידה, כמפורט ב<a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a>.</span></label>
+      <div id="x-verify" class="sendbox" hidden></div>
+      <div class="actions"><button class="btn main" id="x-send">שליחת התוצאות</button><a class="btn" id="x-mail">שליחה מאפליקציית המייל</a><button class="btn" id="x-copy">העתקת הסיכום</button></div>
+      <div id="x-smsg" class="msg" aria-live="polite"></div>
+      <p class="note" id="x-mnote">"שליחה מאפליקציית המייל" פותח מייל מוכן אצלכם, והוא יוצא רק כשלוחצים "שליחה". אם לא נפתח מייל, אפשר להעתיק את הסיכום ולהדביק אותו.</p>
+      <details><summary>הצגת נוסח המייל</summary><pre class="mailtxt" id="x-txt"></pre></details>
+    </div>
+    <button class="btn main big" id="x-bonus" style="margin:18px auto 0">לשאלת הבונוס: עוגיית מזל</button>
+    <p class="note" id="x-bnote" hidden style="text-align:center;margin-top:16px">עם 70% תשובות נכונות ומעלה נפתחת בסוף המבחן שאלת בונוס עם עוגיית מזל.</p>
+    <div class="actions"><button class="btn" id="x-again">מבחן נוסף</button><button class="btn" data-go="home">לתפריט</button></div>
+  </div>
+</section>
+<section id="s-bonus" class="screen card" hidden>
+  <div class="top"><span class="tag">שאלת בונוס · עוגיית מזל</span><button class="back" data-go="home">לתפריט</button></div>
+  <h2 id="b-title" style="margin-top:12px"></h2>
+  <p class="story" id="b-text"></p>
+  <div class="bgrid" id="b-grid"></div>
+  <div class="btray" id="b-tray" hidden></div>
+  <div id="b-msg" class="msg" aria-live="polite"></div>
+  <div class="padbox" id="b-padbox"></div>
+  <div class="actions"><button class="btn main" id="b-check">בדיקה</button></div>
+  <div class="fortune" id="b-fortune">
+    <svg class="fc" id="b-fc" viewBox="0 0 200 130" aria-hidden="true">
+      <ellipse cx="100" cy="120" rx="70" ry="6" fill="#000" opacity=".1"/>
+      <g class="l"><path d="M100 26C62 24 24 52 32 102C58 108 84 94 100 72Z" fill="#eab25c" stroke="#c98a2e" stroke-width="3" stroke-linejoin="round"/><path d="M62 50q12 22 6 44" stroke="#c98a2e" stroke-width="2" fill="none" opacity=".55"/></g>
+      <g class="r"><path d="M100 26C138 24 176 52 168 102C142 108 116 94 100 72Z" fill="#f2c277" stroke="#c98a2e" stroke-width="3" stroke-linejoin="round"/><path d="M138 50q-12 22 -6 44" stroke="#c98a2e" stroke-width="2" fill="none" opacity=".55"/></g>
+    </svg>
+    <div class="slip" id="b-slip" aria-live="polite"></div>
+  </div>
+  <div class="actions" id="b-after" hidden><button class="btn main" id="b-back">חזרה למשחק</button><button class="btn" data-go="home">לתפריט</button></div>
+</section>
+</main>
+
+<div id="intro" role="dialog" aria-label="עוגיית הכפל, מסך פתיחה" tabindex="-1">
+  <div class="i-crt">
+    <div class="i-logo" aria-hidden="true">עוגיית הכפל</div>
+    <canvas id="i-cv" width="135" height="149" aria-hidden="true"></canvas>
+    <button class="i-start" id="i-start"><span class="i-blink">◀ לחצו כדי להתחיל</span><span class="i-en" dir="ltr">PRESS START</span></button>
+    <div class="i-cr" dir="rtl">בס״ד · © 2026 גל קליין · <bdi dir="ltr">Kleinzmer</bdi></div>
+  </div>
+</div>
+<footer>
+  <p class="supline">המשחק חינמי ובלי פרסומות. אהבתם? <a class="supbtn" href="https://links.payboxapp.com/XXm4AqIhx8b" target="_blank" rel="noopener noreferrer"><span class="ck" style="--s:20px;animation:none"></span>תמיכה במשחק בפייבוקס</a></p>
+  <button class="linkbtn" data-go="teacher">אזור המורה: יצירת קישור לכיתה</button>
+  <span>בס״ד · © 2026 גל קליין · <bdi dir="ltr">Kleinzmer</bdi> · עוגיית הכפל · כל הזכויות שמורות · <a href="/privacy.html">מדיניות פרטיות</a></span>
+  <span>ליצירת קשר: <a href="mailto:ugiyat.hakefel@gmail.com" dir="ltr">ugiyat.hakefel@gmail.com</a></span>
+</footer>
+
+<div id="end" class="over"><div class="card">
+  <h2 id="e-t"></h2><p id="e-p"></p><div class="prizes" id="e-x" hidden></div><div class="box" id="e-box"></div>
+  <button class="btn main big" id="e-bonus" hidden style="margin:0 auto 6px">לשאלת הבונוס: עוגיית מזל</button>
+  <div class="actions"><button class="btn" id="e-again">עוד סיבוב</button><button class="btn" data-go="home">לתפריט</button></div>
+</div></div>
+<div id="jarfx" aria-hidden="true"><div class="jw">
+  <div class="plus" id="jfx-p" dir="ltr"></div>
+  <svg viewBox="0 0 230 300" class="jback"><path d="M66 50h98v14q0 8 10 15q30 22 30 62v112q0 34-34 34H60q-34 0-34-34V141q0-40 30-62q10-7 10-15z" fill="rgba(205,232,255,.30)" stroke="rgba(255,255,255,.95)" stroke-width="5"/></svg>
+  <div class="jc" id="jfx-c"></div>
+  <svg viewBox="0 0 230 300" class="jfront"><rect x="58" y="26" width="114" height="30" rx="9" fill="#e2457a"/><rect x="58" y="26" width="114" height="10" rx="5" fill="#f07ca2"/>
+    <path d="M44 150v100" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".45"/><path d="M62 108q10-10 22-14" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".5"/>
+    <path d="M186 160v60" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".25"/></svg>
+  <div class="lbl" id="jfx-l"></div>
+</div></div>
+<div id="ask" class="over"><div class="card">
+  <h2 id="ask-t"></h2><p id="ask-p"></p>
+  <div class="actions"><button class="btn main" id="ask-stay">להמשיך לשחק</button><button class="btn" id="ask-go">לצאת</button></div>
+</div></div>
+<div id="pop" class="over"><div class="card">
+  <h2 id="pop-t"></h2><p id="pop-p"></p>
+  <div class="actions"><button class="btn main" id="pop-ok">הבנתי</button></div>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='kefel-bakery-v1',ROUND=10,APP_URL='https://ugiyathakefel.com/',API_URL='',ALL=[1,2,3,4,5,6,7,8,9,10];
+let S={m:{},jar:0,tables:[2,3,4,5,6,7,8,9,10],mute:false,antT:20,duel:{n:['',''],t:20,r:5,k:0,seq:true},champ:{ks:null,seq:true},test:{ks:null},profile:null,cls:null,hist:[],tdraft:null};
+try{const t=JSON.parse(localStorage.getItem(KEY));if(t&&typeof t==='object')S=Object.assign(S,t)}catch(e){}
+if(Array.isArray(S.duel.t))S.duel.t=S.duel.t[0]||20;if(S.duel.seq===undefined)S.duel.seq=true;if(!Array.isArray(S.duel.ks))S.duel.ks=S.duel.k?[S.duel.k]:[...S.tables];
+if(!S.champ||!Array.isArray(S.champ.ks))S.champ={ks:S.champ&&S.champ.k?[S.champ.k]:[...S.tables],seq:S.champ?S.champ.seq!==false:true};
+if(!S.test||!Array.isArray(S.test.ks))S.test={ks:[...S.tables]};
+if(!Array.isArray(S.hist))S.hist=[];if(!S.vt||typeof S.vt!=='object')S.vt={};
+if(!S.antDef20){if(S.antT===30)S.antT=20;S.antDef20=1}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const okMail=v=>/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/.test(v);
+const G=()=>S.profile&&S.profile.g==='m'?'m':'f',T=(f,m)=>G()==='m'?m:f,NM=()=>S.profile&&S.profile.name||'';
+const rows=k=>k===1?'שורה אחת':k+' שורות',cookies=k=>k===1?'עוגייה אחת':k+' עוגיות',plates=k=>k===1?'צלחת אחת':k+' צלחות';
+const fmt=x=>Number.isInteger(x)?String(x):x.toFixed(1);
+function praise(){const n=NM();if(n&&Math.random()<.25)return`כל הכבוד, ${n}!`;
+  return rnd(G()==='m'?['מעולה!','איזה אופה!','בדיוק!','יפה מאוד!','נכון! עוד עוגייה לצנצנת','וואו, אתה אלוף!','צדקת!']:['מעולה!','איזו אופה!','בדיוק!','יפה מאוד!','נכון! עוד עוגייה לצנצנת','וואו, את אלופה!','צדקת!'])}
+let inp='',cur=null,timers=[],tick=null,ac=null,lastKey='';
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+
+/* ---------- mastery ---------- */
+const lvl=(a,b)=>S.m[a+'x'+b]||0;
+function record(a,b,clean){const v=clean?Math.min(2,lvl(a,b)+1):Math.max(1,lvl(a,b));for(const k of[a+'x'+b,b+'x'+a])S.m[k]=Math.max(S.m[k]||0,v);save();board()}
+function gen(types,tables){
+  const Tb=tables&&tables.length?tables:S.tables.length?S.tables:[2,5,10],c=[];
+  for(const a of Tb)for(let b=1;b<=10;b++){const w=b===1?1:[4,2,1][lvl(a,b)];for(let i=0;i<w;i++)c.push([a,b])}
+  let a,b,g=0;do{[a,b]=rnd(c);g++}while((a+'x'+b===lastKey||b+'x'+a===lastKey)&&g<20);
+  lastKey=a+'x'+b;if(Math.random()<.5)[a,b]=[b,a];
+  const type=rnd(types),p=a*b;
+  return{type,a,b,c:p,ans:type==='mul'?p:type==='div'?b:a,tries:0,hinted:false};
+}
+const mk=(type,a,b)=>({type,a,b,c:a*b,ans:type==='mul'?a*b:type==='div'?b:a,tries:0,hinted:false});
+const slot=cls=>`<span class="slot ${cls||''}">${inp||'?'}</span>`;
+const eqHtml=(q,s)=>q.type==='mul'?`${q.a} × ${q.b} = ${s}`:q.type==='div'?`${q.c} : ${q.a} = ${s}`:`${s} × ${q.b} = ${q.c}`;
+const eqText=q=>'\u2066'+(q.type==='div'?`${q.c} : ${q.a} = ${q.b}`:`${q.a} × ${q.b} = ${q.c}`)+'\u2069';
+const label=q=>q.type==='mul'?`${q.a} × ${q.b}`:`${q.c} : ${q.a}`;
+
+/* ---------- shared ui ---------- */
+const PAD='<div class="pad">'+[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-d="${d}">${d}</button>`).join('')+'<button data-act="del" class="w2">מחיקה</button><button data-act="ok" class="w3">בדיקה</button></div><p class="kbd">אפשר גם להקליד את המספר במקלדת וללחוץ Enter לאישור</p>';
+$$('.padbox').forEach(p=>p.innerHTML=PAD);
+const padOn=(sec,on)=>{const p=$(sec+' .pad');if(p)p.classList.toggle('off',!on)};
+const msg=(id,t)=>{$(id).textContent=t};
+const shake=el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')};
+const dots=(id,n,tot)=>{$(id).innerHTML=Array.from({length:tot},(_,i)=>`<i class="${i<n?'done':i===n?'now':''}"></i>`).join('')};
+let jarShown=S.jar,jt=[];
+const jarSync=()=>{jarShown=S.jar;$('#jar').textContent=S.jar};
+const jar=()=>{if(S.jar<jarShown)jarSync()};
+function jarFlush(){const n=S.jar-jarShown,prev=jarShown;jarShown=S.jar;if(n<=0){$('#jar').textContent=S.jar;return}jarFx(prev,n)}
+function jarFx(prev,n){jt.forEach(clearTimeout);jt=[];const fx=$('#jarfx'),W=$('#jfx-c');
+  const slot=k=>{const r=Math.floor(k/4),c=k%4,jx=((k*37)%9)-4;return[44+c*36+jx+(r%2?14:0)-(r%2&&c===3?28:0),236-r*31,((k*53)%50)-25]};
+  const base=Math.min(prev,8),vis=Math.min(n,20-base),step=Math.min(95,1100/Math.max(vis,1));
+  let h='';for(let k=0;k<base;k++){const[x,y,r]=slot(k);h+=`<span class="ck still" style="--x:${x}px;--y:${y}px;--r:${r}deg"></span>`}
+  for(let k=0;k<vis;k++){const[x,y,r]=slot(base+k);h+=`<span class="ck fall" style="--x:${x}px;--y:${y}px;--r:${r}deg;--x0:${96+((k*29)%30)-15}px;animation-delay:${k*step}ms"></span>`}
+  W.innerHTML=h;$('#jfx-p').textContent='+'+n;$('#jfx-l').textContent=n===1?'עוגייה אחת לצנצנת':n+' עוגיות לצנצנת';
+  fx.classList.remove('out');fx.classList.add('show');
+  for(let k=1;k<=vis;k++)jt.push(setTimeout(()=>{$('#jar').textContent=prev+Math.round(n*k/vis)},(k-1)*step+520));
+  const endT=(vis-1)*step+560;
+  jt.push(setTimeout(()=>{$('#jar').textContent=S.jar;const j=$('.jar');j.classList.remove('bump');void j.offsetWidth;j.classList.add('bump')},endT));
+  jt.push(setTimeout(()=>{fx.classList.add('out');$('#end').classList.remove('wait')},endT+500));
+  jt.push(setTimeout(()=>{fx.classList.remove('show','out');W.innerHTML=''},endT+850))}
+function audio(force){if(S.mute&&!force)return null;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+function tone(fs,dur,vol,type){const a=S.mute?null:ac;if(!a)return;try{const t=a.currentTime;fs.forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),s=t+i*.1;o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(vol,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+dur);o.connect(g).connect(a.destination);o.start(s);o.stop(s+dur+.05)})}catch(e){}}
+function osc(a,f,t,d,v,type,f2){const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d*.6);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+const clar=(a,f,t,d)=>[[1,.11],[3,.045],[5,.025],[7,.012]].forEach(([h,v])=>osc(a,f*h,t,d,v));
+const SOUNDS=[
+  ['bells','פעמונים',(a,t)=>[660,880,1046].forEach((f,i)=>osc(a,f,t+i*.1,.35,.15))],
+  ['marimba','מרימבה',(a,t)=>[523,659,784,1047].forEach((f,i)=>{osc(a,f,t+i*.07,.3,.17);osc(a,f*4,t+i*.07,.05,.04)})],
+  ['coin','מטבע',(a,t)=>{osc(a,988,t,.09,.045,'square');osc(a,1319,t+.08,.45,.045,'square')}],
+  ['klez','קלרינט כליזמר',(a,t)=>{let x=t;[[587,.09],[622,.09],[740,.09],[880,.4]].forEach(([f,d])=>{clar(a,f,x,d+.04);x+=d})}],
+  ['pop','בועות',(a,t)=>{osc(a,380,t,.1,.2,'sine',900);osc(a,520,t+.12,.12,.18,'sine',1300)}],
+  ['sparkle','נצנוץ קסום',(a,t)=>[1319,1568,1760,2093,2349,2637].forEach((f,i)=>osc(a,f,t+i*.045,.32,.06))]];
+const chime=force=>{const a=audio(force);if(!a)return;try{(SOUNDS.find(x=>x[0]===S.snd)||SOUNDS[0])[2](a,a.currentTime+.01)}catch(e){}};
+const oops=force=>{const a=audio(force);if(!a)return;try{const t=a.currentTime+.01;osc(a,392,t,.17,.07,'triangle');osc(a,311,t+.13,.28,.07,'triangle')}catch(e){}};
+const crunch=()=>tone([140],.08,.08,'triangle');
+function stopTick(){if(tick){cancelAnimationFrame(tick);tick=null}}
+let tmr={t0:0},pausedAt=0;
+function pauseT(){if(!pausedAt)pausedAt=performance.now()}
+function resumeT(){if(pausedAt){tmr.t0+=performance.now()-pausedAt;pausedAt=0}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseT();else if(!$('#ask').classList.contains('show'))resumeT()});
+function runTimer(sec,frame,done){stopTick();pausedAt=0;tmr={t0:performance.now()};const f=now=>{if(pausedAt){tick=requestAnimationFrame(f);return}const p=Math.min(1,(performance.now()-tmr.t0)/1000/sec);frame(p,sec*(1-p));if(p>=1){tick=null;done();return}tick=requestAnimationFrame(f)};tick=requestAnimationFrame(f)}
+function chipRow(el,items,isOn,click){el.innerHTML=items.map(([v,l])=>`<button data-v="${v}" class="${isOn(v)?'on':''}" aria-pressed="${isOn(v)}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b){click(+b.dataset.v);chipRow(el,items,isOn,click)}}}
+function multiTables(el,obj,after){chipRow(el,[[0,'כל הלוחות'],...ALL.map(i=>[i,String(i)])],v=>v?obj.ks.includes(v):obj.ks.length===10,
+  v=>{const k=obj.ks;obj.ks=v===0?(k.length===10?[]:[...ALL]):k.includes(v)?k.filter(x=>x!==v):[...k,v].sort((x,y)=>x-y);save();after()});after()}
+const BHINT=(k,n)=>`עם ${k} תשובות נכונות ומעלה מתוך ${n} נפתחת שאלת בונוס עם עוגיית מזל.`;
+function endShow(t,p,n,again,mode,extra){const ex=$('#e-x');ex.innerHTML='';(extra||[]).forEach(x=>{const d=document.createElement('p');d.textContent=x;ex.appendChild(d)});ex.hidden=!(extra&&extra.length);$('#e-bonus').hidden=!mode;$('#e-bonus').onclick=()=>{$('#end').classList.remove('show');bonusStart(mode)};$('#e-t').textContent=t;$('#e-p').textContent=p;$('#e-box').innerHTML='';jarFlush();$('#end').classList.toggle('wait',$('#jarfx').classList.contains('show'));$('#e-again').onclick=()=>{$('#end').classList.remove('show');again()};$('#end').classList.add('show');(mode?$('#e-bonus'):$('#e-again')).focus()}
+function pop(t,p){$('#pop-t').textContent=t;$('#pop-p').textContent=p;$('#pop').classList.add('show');$('#pop-ok').focus()}
+$('#pop-ok').onclick=()=>$('#pop').classList.remove('show');
+async function copyText(t,btn){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}const o=btn.textContent;btn.textContent=ok?'הועתק!':'לא הצלחתי להעתיק, אפשר לסמן ולהעתיק ידנית';setTimeout(()=>btn.textContent=o,2200)}
+
+function key(d){if(!cur||!cur.active())return;if(inp.length<3){inp+=d;cur.draw()}}
+function del(){if(!cur||!cur.active())return;inp=inp.slice(0,-1);cur.draw()}
+function ok(){if(!cur||!cur.active()||(!inp&&!cur.empty))return;audio();cur.ok()}
+
+/* ---------- gender & greeting ---------- */
+function applyG(){$$('[data-m]').forEach(el=>{if(el.dataset.f===undefined)el.dataset.f=el.textContent;el.textContent=G()==='m'?el.dataset.m:el.dataset.f});
+  const n=NM();$('#who').textContent=n?`${n} · החלפה`:'מי משחק?';$('#hello').textContent=n?`מה משחקים היום, ${n}?`:'מה משחקים היום?';
+  resetHint()}
+const resetHint=()=>{const r=$('#readout');r.className='readout hintx';r.textContent='מעבר עם העכבר או נגיעה במשבצת: השורה והטור יידלקו והתוצאה תופיע כאן'};
+
+/* ---------- curtain board ---------- */
+function board(){
+  let h='<span>×</span>',d=0;
+  for(let b=1;b<=10;b++)h+=`<span data-c="${b}" class="${S.tables.includes(b)?'on':''}">${b}</span>`;
+  for(let a=1;a<=10;a++){h+=`<span data-r="${a}" class="${S.tables.includes(a)?'on':''}">${a}</span>`;
+    for(let b=1;b<=10;b++){const m=lvl(a,b);if(m)d++;h+=`<button data-a="${a}" data-b="${b}" class="${m?'m'+m:''}" aria-label="${a} כפול ${b} שווה ${a*b}">${a*b}</button>`}}
+  $('#board').innerHTML=h;$('#count').textContent=`תרגלת כבר ${d} מתוך 100 משבצות.`;
+}
+function cross(a,b){
+  $$('#board button').forEach(x=>{const xa=+x.dataset.a,xb=+x.dataset.b;x.classList.toggle('cross',xa===a&&xb===b);x.classList.toggle('hl',(xa===a&&xb<=b)||(xb===b&&xa<=a))});
+  $$('#board span[data-r]').forEach(x=>x.classList.toggle('hl',+x.dataset.r===a));
+  $$('#board span[data-c]').forEach(x=>x.classList.toggle('hl',+x.dataset.c===b));
+  const r=$('#readout');r.className='readout';r.innerHTML=`<span class="e" dir="ltr">${a} × ${b} = ${a*b}</span>`;
+}
+function explore(a,b){const c=a*b;$('#explore').innerHTML=`<div>${rows(a)} של ${b} = ${cookies(c)}. משפחת התרגילים שלהן:</div><div class="mini" style="grid-template-columns:repeat(${b},10px)">${'<i></i>'.repeat(c)}</div><div class="fam"><span>${a} × ${b} = ${c}</span><span>${b} × ${a} = ${c}</span><span>${c} : ${a} = ${b}</span><span>${c} : ${b} = ${a}</span></div>`}
+const bd=$('#board');
+bd.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b)cross(+b.dataset.a,+b.dataset.b)});
+bd.addEventListener('focusin',e=>{const b=e.target.closest('button');if(b)cross(+b.dataset.a,+b.dataset.b)});
+bd.addEventListener('pointerleave',()=>{$$('#board .hl,#board .cross').forEach(x=>x.classList.remove('hl','cross'));resetHint()});
+bd.addEventListener('click',e=>{const b=e.target.closest('button');if(b){cross(+b.dataset.a,+b.dataset.b);explore(+b.dataset.a,+b.dataset.b)}});
+const locked=()=>document.body.classList.contains('locked');
+const lockPop=()=>{if($('#pop').classList.contains('show'))return;if(lockWhy==='bonus'){pop('בשאלת הבונוס הלוח נעול','הפעם פותרים בלי עזרה. הלוח יחזור מיד אחרי השאלה.');return}pop('במבחן לוח הכפל נעול',T('זה הזמן להראות מה את יודעת! הלוח יחזור מיד בסוף המבחן.','זה הזמן להראות מה אתה יודע! הלוח יחזור מיד בסוף המבחן.'))};
+let hoverPopped=false;$('#ctab').addEventListener('pointerenter',e=>{if(locked()&&e.pointerType==='mouse'&&!hoverPopped){hoverPopped=true;lockPop()}});
+$('#ctab').onclick=()=>{if(locked()){lockPop();return}const o=$('#curtain').classList.toggle('open');$('#ctab').setAttribute('aria-expanded',o);if(!o)$('#ctab').blur()};
+$('#cclose').onclick=()=>{$('#curtain').classList.remove('open');$('#ctab').setAttribute('aria-expanded','false');document.activeElement.blur()};
+let rt=0;$('#reset').onclick=()=>{const b=$('#reset');
+  if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='בטוח? לחיצה נוספת מוחקת הכול';clearTimeout(rt);rt=setTimeout(()=>{b.classList.remove('warn');b.textContent='איפוס הלוח'},4000);return}
+  clearTimeout(rt);S.m={};S.jar=0;S.hist=[];save();board();jarSync();b.classList.remove('warn');b.textContent='הלוח אופס';rt=setTimeout(()=>{b.textContent='איפוס הלוח'},2500)};
+
+/* ---------- class link (teacher) ---------- */
+const B32='abcdefghijklmnopqrstuvwxyz234567';
+function b32e(bytes){let bits=0,val=0,out='';for(const b of bytes){val=(val<<8)|b;bits+=8;while(bits>=5){out+=B32[(val>>>(bits-5))&31];bits-=5}val&=(1<<bits)-1}if(bits>0)out+=B32[(val<<(5-bits))&31];return out}
+function b32d(str){let bits=0,val=0;const out=[];for(const ch of str){const i=B32.indexOf(ch);if(i<0)throw new Error('bad');val=(val<<5)|i;bits+=5;if(bits>=8){out.push((val>>>(bits-8))&255);bits-=8;val&=(1<<bits)-1}}return new Uint8Array(out)}
+const str=(x,n)=>String(x==null?'':x).replace(/\s+/g,' ').trim().slice(0,n);
+function cleanCfg(o){if(!o||typeof o!=='object')return null;const c={t:str(o.t,40),e:str(o.e,80),c:str(o.c,30),s:str(o.s,50),y:str(o.y,30),r:Array.isArray(o.r)?o.r.map(n=>str(n,24)).filter(Boolean).slice(0,60):[],et:/^[A-Za-z0-9_-]{20,64}$/.test(o.et||'')?o.et:''};if(!okMail(c.e)){c.e='';c.et=''}return c.c?c:null}
+function readHash(){const h=location.hash.replace(/^#/,'');if(!/^kc[a-z2-7]{8,}$/.test(h))return false;
+  try{const c=cleanCfg(JSON.parse(new TextDecoder().decode(b32d(h.slice(2)))));if(!c)return false;const changed=JSON.stringify(c)!==JSON.stringify(S.cls);S.cls=c;save();return changed}catch(e){return false}}
+const classLine=c=>[c.c&&'כיתה '+c.c,c.s,c.y].filter(Boolean).join(' · ');
+function tSetup(){const d=S.tdraft||{};$('#tc-t').value=d.t||'';$('#tc-e').value=d.e||'';$('#tc-c').value=d.c||'';$('#tc-s').value=d.s||'';$('#tc-y').value=d.y||'';$('#tc-r').value=(d.r||[]).join('\n');$('#tc-out').hidden=true;msg('#tc-err','')}
+$('#tc-make').onclick=()=>{const e=str($('#tc-e').value,80),cfg={t:str($('#tc-t').value,40),e,c:str($('#tc-c').value,30),s:str($('#tc-s').value,50),y:str($('#tc-y').value,30),r:$('#tc-r').value.split(/\n+/).map(n=>str(n,24)).filter(Boolean).slice(0,60)};
+  if(!cfg.c){msg('#tc-err','צריך למלא את שם הכיתה');return}
+  if(e&&!okMail(e)){msg('#tc-err','כתובת המייל לא נראית תקינה');return}
+  if(!e){msg('#tc-err','בלי מייל של המורה התוצאות יישלחו רק להורים')}else msg('#tc-err','');
+  if(e&&API_URL&&!S.vt[e.toLowerCase()]){msg('#tc-err','לפני יצירת הקישור מאמתים את המייל של המורה, פעם אחת.');verifyUI($('#tc-verify'),e,()=>$('#tc-make').click());return}
+  cfg.et=e?(S.vt[e.toLowerCase()]||''):'';S.tdraft=cfg;save();const link=APP_URL+'#kc'+b32e(new TextEncoder().encode(JSON.stringify(cfg)));
+  $('#tc-link').value=link;$('#tc-wa').href='https://wa.me/?text='+encodeURIComponent(`משחק לוח הכפל של ${cfg.c}${cfg.s?' · '+cfg.s:''}: ${link}`);$('#tc-out').hidden=false;$('#tc-link').focus();$('#tc-link').select()};
+$('#tc-copy').onclick=()=>copyText($('#tc-link').value,$('#tc-copy'));
+
+/* ---------- profile ---------- */
+let prG=null;
+function prSetup(){$('#pr-move').hidden=!S.profile;if(S.profile)$('#pr-mwa').href='https://wa.me/?text='+encodeURIComponent('הקישור להמשך המשחק בעוגיית הכפל: '+exportLink());const c=S.cls,p=S.profile||{};prG=p.g||null;$('#pr-name').value=p.name||'';$('#pr-pe').value=p.pe||'';msg('#pr-err','');
+  $('#pr-class').hidden=!c;$('#pr-leave').hidden=!c;
+  if(c)$('#pr-class').innerHTML=`${esc(classLine(c))}${c.t?`<small>המורה: ${esc(c.t)}</small>`:''}`;
+  const hasR=!!(c&&c.r.length);$('#pr-rosterbox').hidden=!hasR;
+  if(hasR)$('#pr-roster').innerHTML=c.r.map((n,i)=>`<button data-i="${i}" class="${p.name===n?'on':''}">${esc(n)}</button>`).join('');
+  chipRow($('#pr-g'),[[1,'בת (לשון נקבה)'],[2,'בן (לשון זכר)']],v=>prG===(v===1?'f':'m'),v=>{prG=v===1?'f':'m'});
+  const h=S.hist.slice(0,10);$('#pr-histbox').hidden=!h.length;
+  $('#pr-hist').innerHTML=h.map(r=>`<tr><td>${new Date(r.d).toLocaleDateString('he-IL')}</td><td>${esc(r.ks.join(', '))}</td><td class="n">${r.ok} / ${r.N}</td><td class="n">${r.ck}</td></tr>`).join('')}
+$('#pr-roster').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#pr-roster button').forEach(x=>x.classList.toggle('on',x===b));$('#pr-name').value=S.cls.r[+b.dataset.i]};
+$('#pr-save').onclick=()=>{const name=str($('#pr-name').value,24),pe=str($('#pr-pe').value,80);
+  if(!name){msg('#pr-err','מה השם?');return}if(!prG){msg('#pr-err','בחרו איך לפנות: בת או בן');return}if(pe&&!okMail(pe)){msg('#pr-err','כתובת המייל לא נראית תקינה');return}
+  S.profile={name,g:prG,pe};save();applyG();go('home')};
+$('#pr-mcopy').onclick=()=>copyText(exportLink(),$('#pr-mcopy'));
+$('#pr-unlink').onclick=()=>{S.cls=null;save();prSetup()};
+
+/* ---------- practice ---------- */
+const P={q:null,n:0,got:0,st:'ask'};
+function story(q){const{a,b,c}=q;
+  if(q.type==='mul')return`על המגש יש ${rows(a)}, ובכל שורה ${cookies(b)}. כמה עוגיות יש על המגש?`;
+  if(q.type==='div')return`יש ${cookies(c)} ו${plates(a)}. מחלקים שווה בשווה. כמה עוגיות יקבלו בכל צלחת?`;
+  return`אפינו ${cookies(c)} ומסדרים אותן בשורות של ${b}. כמה שורות יהיו על המגש?`}
+const csize=(a,b)=>{const m=Math.max(a,b);return m>=9?20:m>=7?24:m>=5?28:34};
+function tray(a,b,lab){let h='<div class="tray">';for(let r=0;r<a;r++){h+='<div class="row">';for(let j=0;j<b;j++)h+=`<span class="ck" style="--s:${csize(a,b)}px;animation-delay:${r*90+j*25}ms"></span>`;if(lab)h+=`<b>${b*(r+1)}</b>`;h+='</div>'}return h+'</div>'}
+function platesHtml(a,b){let h='<div class="plates">';for(let p=0;p<a;p++){h+='<div class="plate">';for(let j=0;j<b;j++)h+=`<span class="ck" style="animation-delay:${Math.min((j*a+p)*45,2500)}ms"></span>`;h+='</div>'}return h+'</div>'}
+const LR=t=>'\u2066'+t+'\u2069',E=t=>`<span class="e" dir="ltr">${LR(t)}</span>`;
+function viz(q,full){const{a,b,c}=q;let pic,say;const count=T('ספרי','ספור');
+  if(q.type==='div'){pic=platesHtml(a,b);say=full?`מחלקים בסבבים, עוגייה לכל צלחת בכל סבב. כל צלחת קיבלה ${cookies(b)}, כי ${E(`${a} × ${b} = ${c}`)}, ולכן ${E(`${c} : ${a} = ${b}`)}`:`${count} כמה עוגיות יש בצלחת אחת`}
+  else{pic=tray(a,b,full);const seq=Array.from({length:a},(_,i)=>b*(i+1)).join(', ');
+    say=q.type==='mul'?(full?`סופרים בקפיצות של ${b}: ${E(seq)}. ${rows(a)} של ${b} הן ${c}: ${E(`${a} × ${b} = ${c}`)}`:`${count} בקפיצות של ${b}, שורה אחרי שורה`)
+      :(full?`${c} עוגיות בשורות של ${b} יוצרות ${rows(a)}: ${E(`${a} × ${b} = ${c}`)}, ולכן ${E(`${c} : ${b} = ${a}`)}`:`${count} כמה שורות של ${b} יש כאן`)}
+  return`<div class="stage">${pic}<div class="say">${say}</div></div>`}
+function pStart(){P.n=0;P.got=0;pNew()}
+function pNew(){P.q=gen(['mul','div','miss']);inp='';P.st='ask';
+  cur={active:()=>P.st==='ask',draw:pEq,ok:pCheck,enter:()=>{if(P.st==='done')pNext()}};
+  $('#p-tag').textContent={mul:'מגש עוגיות',div:'חלוקה לצלחות',miss:'כמה שורות?'}[P.q.type];
+  $('#p-story').textContent=story(P.q);pEq();
+  $('#p-viz').innerHTML=`<div class="empty">${T('צריכה עזרה? לחצי על „רמז" ונצייר את העוגיות','צריך עזרה? לחץ על „רמז" ונצייר את העוגיות')}</div>`;
+  msg('#p-msg','');$('#p-hint').hidden=false;$('#p-next').hidden=true;padOn('#s-practice',true);dots('#p-dots',P.n,ROUND)}
+function pEq(){$('#p-eq').innerHTML=eqHtml(P.q,slot(P.st==='done'&&P.q.tries<2?'good':''))}
+function pDone(){$('#p-hint').hidden=true;$('#p-next').hidden=false;padOn('#s-practice',false);$('#p-next').focus()}
+function pCheck(){const q=P.q;
+  if(+inp===q.ans){P.st='done';S.jar++;P.got++;record(q.a,q.b,q.tries===0&&!q.hinted);jar();pEq();$('#p-viz').innerHTML=viz(q,true);msg('#p-msg',praise());chime();pDone()}
+  else{oops();q.tries++;inp='';
+    if(q.tries===1){q.hinted=true;pEq();$('#p-viz').innerHTML=viz(q,false);msg('#p-msg',T('כמעט! בואי נסתכל על העוגיות וננסה שוב','כמעט! בוא נסתכל על העוגיות וננסה שוב'));shake($('#p-eq'))}
+    else{P.st='done';inp=String(q.ans);pEq();$('#p-viz').innerHTML=viz(q,true);msg('#p-msg',`התשובה היא ${q.ans}. בפעם הבאה זה כבר יהיה קל יותר`);pDone()}}}
+function pNext(){P.n++;if(P.n>=ROUND){dots('#p-dots',P.n,ROUND);endShow(P.got>=8?'מגש מלא!':'איזה יופי של אפייה!',`בסיבוב הזה אפית ${cookies(P.got)} מתוך ${ROUND}. בצנצנת יש כבר ${S.jar}.`,P.got,pStart,P.got>=7?'practice':null,P.got>=7?null:[BHINT(7,10)])}else pNew()}
+$('#p-hint').onclick=()=>{if(P.st!=='ask')return;P.q.hinted=true;$('#p-viz').innerHTML=viz(P.q,false)};
+$('#p-next').onclick=pNext;
+
+/* ---------- ant ---------- */
+const A={q:null,n:0,got:0,st:'ask',bites:0};
+const BITES=[[86,0,26],[80,-34,26],[80,34,26],[54,0,32],[52,-56,30],[52,56,30],[16,-30,42],[16,32,42],[-30,0,58],[0,0,100]];
+function aSetup(){$('#a-setup').hidden=false;$('#a-play').hidden=true;$('#a-time').value=S.antT;$('#a-tv').textContent=S.antT}
+$('#a-time').oninput=e=>{S.antT=+e.target.value;$('#a-tv').textContent=S.antT;save()};
+$('#a-go').onclick=()=>{audio();A.n=0;A.got=0;$('#a-setup').hidden=true;$('#a-play').hidden=false;aNew()};
+function aDraw(){$('#bites').innerHTML=BITES.slice(0,A.bites).map(([x,y,r])=>`<circle cx="${140+x}" cy="${110+y}" r="${r}" fill="#000"/>`).join('');
+  const s=1+A.bites*.17,ant=$('#ant');ant.style.opacity=1;ant.style.transform=`translate(${250-A.bites*4}px,196px) scale(${s})`}
+function aEq(){$('#a-eq').innerHTML=eqHtml(A.q,slot(A.st==='done'&&A.saved?'good':''))}
+function aNew(){A.q=gen(['mul','div','miss']);inp='';A.st='ask';A.bites=0;A.saved=false;
+  cur={active:()=>A.st==='ask',draw:aEq,ok:aCheck,enter:()=>{if(A.st==='done')aNext()}};
+  aEq();aDraw();msg('#a-msg','');$('#a-next').hidden=true;padOn('#s-ant',true);dots('#a-dots',A.n,ROUND);
+  $('#a-score').textContent=`עוגיות שהצלת: ${A.got}`;
+  runTimer(S.antT,(p,left)=>{$('#a-bar').style.width=(100-p*100)+'%';$('#a-sec').textContent=Math.ceil(left);const b=Math.min(9,Math.floor(p*10));if(b>A.bites){A.bites=b;aDraw();crunch()}},
+    ()=>{A.bites=10;aDraw();A.st='done';inp=String(A.q.ans);aEq();msg('#a-msg',`אוי, הנמלה גמרה את העוגייה! התשובה היא ${A.q.ans}`);aDone()})}
+function aCheck(){const q=A.q;
+  if(+inp===q.ans){stopTick();A.st='done';A.saved=true;A.got++;S.jar++;record(q.a,q.b,q.tries===0);jar();aEq();msg('#a-msg','הצלת את העוגייה! הנמלה ברחה');chime();
+    $('#ant').style.transform=`translate(420px,196px) scale(${1+A.bites*.17})`;$('#ant').style.opacity=0;$('#a-score').textContent=`עוגיות שהצלת: ${A.got}`;aDone()}
+  else{oops();q.tries++;inp='';aEq();shake($('#a-eq'));msg('#a-msg',T('לא בדיוק, נסי שוב מהר!','לא בדיוק, נסה שוב מהר!'))}}
+function aDone(){$('#a-next').hidden=false;padOn('#s-ant',false);$('#a-next').focus()}
+function aNext(){A.n++;if(A.n>=ROUND){dots('#a-dots',A.n,ROUND);endShow(A.got>=8?'הנמלה נשארה רעבה!':'כל עוגייה שהצלת נחשבת!',`הצלת ${cookies(A.got)} מתוך ${ROUND}.`,A.got,()=>{A.n=0;A.got=0;aNew()},A.got>=7?'ant':null,A.got>=7?null:[BHINT(7,10)])}else aNew()}
+$('#a-next').onclick=aNext;
+
+/* ---------- duel ---------- */
+const D={p:[],turn:0,k:0,total:0,q:null,st:'ready',list:[],pts:0};
+const TBL=[[0,'מעורבב'],...ALL.map(i=>[i,String(i)])];
+function dSetup(){$('#d-setup').hidden=false;$('#d-ready').hidden=true;$('#d-play').hidden=true;$('#d-scores').hidden=true;
+  [1,2].forEach(i=>{$('#d-n'+i).value=S.duel.n[i-1]||''});if(!$('#d-n1').value&&NM())$('#d-n1').value=NM();
+  $('#d-t').value=S.duel.t;$('#d-tv').textContent=S.duel.t;
+  multiTables($('#d-k'),S.duel,()=>{const n=S.duel.ks.length;$('#d-kn').textContent=n?`התרגילים יהיו מלוח${n>1?'ות':''} ${S.duel.ks.join(', ')}`:'צריך לבחור לפחות לוח אחד';$('#d-go').disabled=!n});
+  chipRow($('#d-o'),[[1,'לפי הסדר'],[0,'מעורבב']],v=>!!v===S.duel.seq,v=>{S.duel.seq=!!v;save()});
+  chipRow($('#d-r'),[[5,'5'],[8,'8'],[10,'10'],[12,'12']],v=>v===S.duel.r,v=>{S.duel.r=v;save()})}
+$('#d-t').oninput=e=>{S.duel.t=+e.target.value;$('#d-tv').textContent=S.duel.t;save()};
+[1,2].forEach(i=>{$('#d-n'+i).oninput=e=>{S.duel.n[i-1]=e.target.value;save()}});
+function dList(total){const ks=S.duel.ks.length?S.duel.ks:[...S.tables],seq=S.duel.seq,pairs=ks.flatMap(k=>ALL.map(i=>[k,i]));
+  let m=[];while(m.length<total)m=m.concat(seq?pairs:shuffle(pairs));
+  return m.slice(0,total).map(([k,i])=>mk(seq?'mul':rnd(['mul','div','miss']),k,i))}
+$('#d-go').onclick=()=>{if(!S.duel.ks.length)return;audio();D.active=true;S.duel.n=[str($('#d-n1').value,14),str($('#d-n2').value,14)];save();
+  D.p=[0,1].map(i=>({n:S.duel.n[i]||(i?'השחקן הכחול':'השחקן הוורוד'),t:S.duel.t,s:0,err:0}));D.turn=0;D.k=0;D.total=S.duel.r*2;D.list=dList(D.total);$('#d-setup').hidden=true;$('#d-scores').hidden=false;dReady()};
+function dScores(){$('#d-scores').innerHTML=D.p.map((p,i)=>`<div class="${i?'b':'a'}${D.turn===i?' on':''}"><span>${esc(p.n)}</span><b>${fmt(p.s)}</b></div>`).join('')}
+function dReady(){D.st='ready';cur={active:()=>false,enter:dGo};dScores();$('#d-play').hidden=true;$('#d-ready').hidden=false;
+  const p=D.p[D.turn];$('#d-who').textContent=`התור של ${p.n}`;$('#d-info').textContent=`תרגיל ${Math.floor(D.k/2)+1} מתוך ${S.duel.r} · ${p.t} שניות לתשובה`;$('#d-start').focus()}
+function dGo(){audio();$('#d-ready').hidden=true;$('#d-play').hidden=false;$('#d-play').classList.toggle('pB',D.turn===1);
+  D.q=D.list[D.k]?{...D.list[D.k],tries:0}:gen(['mul','div','miss']);inp='';D.st='ask';D.pts=0;const p=D.p[D.turn];
+  cur={active:()=>D.st==='ask',draw:dEq,ok:dCheck,enter:()=>{if(D.st==='done')dNext()}};
+  $('#d-turn').textContent=p.n;dEq();msg('#d-msg','');$('#d-next').hidden=true;padOn('#s-duel',true);
+  runTimer(p.t,(x,left)=>{$('#d-bar').style.width=(100-x*100)+'%';$('#d-sec').textContent=Math.ceil(left)},()=>{D.st='done';D.p[D.turn].err++;inp=String(D.q.ans);dEq();msg('#d-msg',`נגמר הזמן! התשובה היא ${D.q.ans}`);dDone()})}
+function dEq(){$('#d-eq').innerHTML=eqHtml(D.q,slot(D.st==='done'&&D.pts?'good':''))}
+function dCheck(){const q=D.q,p=D.p[D.turn];
+  if(+inp===q.ans){stopTick();D.st='done';D.pts=q.tries===0?1:.5;p.s+=D.pts;record(q.a,q.b,q.tries===0);dEq();
+    msg('#d-msg',D.pts===1?`נכון! נקודה ל${p.n}`:`תיקון נכון! חצי נקודה ל${p.n}`);chime();dScores();dDone()}
+  else{oops();q.tries++;p.err++;inp='';shake($('#d-eq'));
+    if(q.tries===1){dEq();msg('#d-msg','טעות! יש עוד ניסיון אחד, והוא שווה חצי נקודה')}
+    else{stopTick();D.st='done';inp=String(q.ans);dEq();msg('#d-msg',`שתי טעויות. התשובה היא ${q.ans}`);dDone()}}}
+function dDone(){$('#d-next').hidden=false;padOn('#s-duel',false);$('#d-next').focus()}
+const TEASE=[(L,W)=>`${L}, הצנצנת של ${W} פתוחה לכבודך. מותר לקחת עוגייה אחת. טוב, חצי.`,
+  (L,W)=>`${L}, הפירורים מהצנצנת של ${W} שמורים במיוחד בשבילך.`,
+  (L,W)=>`לכבוד ${L}: הזמנה רשמית להתכבד בעוגיות של ${W}. בתנאי שמבקשים יפה.`,
+  (L,W)=>`${L}, היום מתכבדים מהעוגיות של ${W}. מחר אולי זה יהיה הפוך!`,
+  (L,W)=>`${L}, העוגיות של ${W} טעימות במיוחד היום. כדאי לבקש אחת עם החיוך הכי גדול שיש.`];
+function dNext(){D.k++;if(D.k>=D.total){D.active=false;const[a,b]=D.p,tie=a.s===b.s,w=tie?null:a.s>b.s?a:b,l=tie?null:w===a?b:a;
+  D.p.forEach(p=>p.prize=p.err===0?3:p===w?2:tie?1:0);
+  const lines=D.p.filter(p=>p.prize).map(p=>`פרס ל${p.n}: ${p.prize===1?'עוגייה אחת':p.prize+' עוגיות'}${p.err===0?' (בלי אף טעות!)':tie?' (תיקו)':' (ניצחון)'}`);
+  const isMe=p=>!!(p&&NM()&&p.n.trim()===NM().trim()),me=D.p.find(p=>p.prize&&isMe(p));
+  if(me){S.jar+=me.prize;save();jar();lines.push(`${me.prize===1?'העוגייה נכנסה':'העוגיות נכנסו'} לצנצנת של ${me.n}.`)}
+  if(l)lines.push(rnd(TEASE)(l.n,w.n));
+  endShow(tie?'תיקו!':`${w.n} ${isMe(w)?T('ניצחה','ניצח'):'ניצח/ה'}!`,`${a.n}: ${fmt(a.s)} נקודות · ${b.n}: ${fmt(b.s)} נקודות`,w?w.prize:Math.max(a.prize,b.prize),()=>{D.p.forEach(p=>{p.s=0;p.err=0});D.turn=0;D.k=0;D.active=true;D.list=dList(D.total);dReady()},null,lines)}else{D.turn=1-D.turn;dReady()}}
+$('#d-start').onclick=dGo;$('#d-next').onclick=dNext;
+
+/* ---------- match ---------- */
+const PAL=['#e2457a','#1e9ad6','#e08a1a','#7a4fd0'],BOARDS=5;
+const M={set:[],qR:true,sel:null,done:[],miss:new Set(),b:0,pairs:0,clean:0};
+function mStart(){M.b=0;M.pairs=0;M.clean=0;mNew()}
+function mNew(){cur=null;const set=[],used=new Set();let g=0;
+  while(set.length<4&&g<300){g++;const q=gen(['mul','div']);if(used.has(q.ans))continue;used.add(q.ans);set.push(q)}
+  M.set=set;M.qR=Math.random()<.5;M.sel=null;M.done=[];M.miss=new Set();
+  const txt=(i,isQ)=>isQ?label(set[i]):String(set[i].ans);
+  $('#m-right').innerHTML=shuffle([0,1,2,3]).map(i=>`<button class="mc" data-side="r" data-id="${i}"><span dir="ltr">${txt(i,M.qR)}</span></button>`).join('');
+  $('#m-left').innerHTML=shuffle([0,1,2,3]).map(i=>`<button class="mc" data-side="l" data-id="${i}"><span dir="ltr">${txt(i,!M.qR)}</span></button>`).join('');
+  $('#m-info').textContent=`לוח ${M.b+1} מתוך ${BOARDS}`;msg('#m-msg','');dots('#m-dots',M.b,BOARDS);lines()}
+function lines(){const bx=$('#m-board').getBoundingClientRect(),svg=$('#m-svg');svg.setAttribute('viewBox',`0 0 ${bx.width} ${bx.height}`);
+  svg.innerHTML=M.done.map(([id,c])=>{const r=$(`#m-right .mc[data-id="${id}"]`).getBoundingClientRect(),l=$(`#m-left .mc[data-id="${id}"]`).getBoundingClientRect();
+    const x1=r.left-bx.left,y1=r.top+r.height/2-bx.top,x2=l.right-bx.left,y2=l.top+l.height/2-bx.top;
+    return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="7" fill="${c}"/><circle cx="${x2}" cy="${y2}" r="7" fill="${c}"/>`}).join('')}
+const mro=new ResizeObserver(()=>{if(!$('#s-match').hidden)lines()});mro.observe($('#m-board'));
+$('#m-board').addEventListener('click',e=>{const b=e.target.closest('.mc');if(!b||b.classList.contains('ok'))return;audio();
+  const side=b.dataset.side,id=+b.dataset.id;
+  if(!M.sel||M.sel.side===side){$$('#m-board .mc.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');M.sel={side,id,el:b};return}
+  const other=M.sel.el;M.sel=null;
+  if(+other.dataset.id===id){const c=PAL[M.done.length];[other,b].forEach(x=>{x.classList.remove('sel');x.classList.add('ok');x.style.setProperty('--c',c)});
+    M.done.push([id,c]);M.pairs++;const q=M.set[id],clean=!M.miss.has(id);if(clean)M.clean++;record(q.a,q.b,clean);if(clean){S.jar++;jar();save()}tone([880],.2,.12);lines();
+    if(M.done.length===4){M.b++;msg('#m-msg',praise());chime();dots('#m-dots',M.b,BOARDS);
+      later(()=>{if(M.b>=BOARDS)endShow('כל הזוגות מחוברים!',`חיברת ${M.pairs} זוגות, ${M.clean} מהם בניסיון הראשון.`,M.clean,mStart,M.clean>=14?'match':null,M.clean>=14?null:['עם 14 זוגות ומעלה בניסיון הראשון נפתחת שאלת בונוס עם עוגיית מזל.']);else mNew()},1100)}}
+  else{oops();[other,b].forEach(x=>{x.classList.remove('sel');shake(x)});M.miss.add(id);M.miss.add(+other.dataset.id);msg('#m-msg',T('הזוג הזה לא מתאים, נסי שוב','הזוג הזה לא מתאים, נסה שוב'))}});
+
+/* ---------- champion (typing) ---------- */
+const C={list:[],i:0,got:0,st:'ask',q:null};
+function cSetup(){$('#c-setup').hidden=false;$('#c-play').hidden=true;
+  multiTables($('#c-k'),S.champ,()=>{const n=S.champ.ks.length;$('#c-cnt').textContent=n?`${n*10} תרגילים בסיבוב (10 לכל לוח)`:T('בחרי לפחות לוח אחד','בחר לפחות לוח אחד');$('#c-go').disabled=!n});
+  chipRow($('#c-o'),[[1,'לפי הסדר'],[0,'מעורבב']],v=>!!v===S.champ.seq,v=>{S.champ.seq=!!v;save()})}
+$('#c-go').onclick=()=>{audio();if(!S.champ.ks.length)return;
+  let list=S.champ.ks.flatMap(k=>ALL.map(i=>[k,i]));if(!S.champ.seq)list=shuffle(list);
+  C.list=list;C.i=0;C.got=0;$('#c-setup').hidden=true;$('#c-play').hidden=false;cNew()};
+function cNew(){const[a,b]=C.list[C.i];C.q=mk('mul',a,b);inp='';C.st='ask';C.good=false;
+  cur={active:()=>C.st==='ask',draw:cEq,ok:cCheck,enter:()=>{if(C.st==='done')cNext()}};
+  cEq();msg('#c-msg','');$('#c-next').hidden=true;padOn('#s-champ',true);
+  $('#c-info').textContent=`תרגיל ${C.i+1} מתוך ${C.list.length} · ${C.got} נכונות`;dots('#c-dots',C.i,C.list.length)}
+function cEq(){$('#c-q').innerHTML=`${C.q.a} × ${C.q.b} = ${slot(C.st==='done'&&C.good?'good':'')}`}
+function cDone(){$('#c-next').hidden=false;padOn('#s-champ',false)}
+function cCheck(){const q=C.q;
+  if(+inp===q.ans){C.st='done';C.good=true;C.got++;S.jar++;record(q.a,q.b,q.tries===0);jar();cEq();msg('#c-msg',praise());chime();cDone();const i=C.i;later(()=>{if(C.st==='done'&&C.i===i)cNext()},1100)}
+  else{oops();q.tries++;inp='';cEq();shake($('#c-q'));msg('#c-msg',T('לא בדיוק, נסי שוב','לא בדיוק, נסה שוב'));
+    if(q.tries>=3){C.st='done';inp=String(q.ans);cEq();msg('#c-msg',`התשובה היא ${q.ans}. נחזור עליה בפעם אחרת`);cDone();$('#c-next').focus()}}}
+function cNext(){C.i++;if(C.i>=C.list.length){dots('#c-dots',C.i,C.list.length);const all=C.got===C.list.length;
+  endShow(all?T('אלופת הכפל!','אלוף הכפל!'):C.got>=C.list.length*.7?T('כמעט אלופה!','כמעט אלוף!'):'עוד קצת תרגול ומגיעים לשם!',`${C.got} תשובות נכונות מתוך ${C.list.length}.`,C.got,()=>$('#c-go').click(),C.got>=Math.ceil(C.list.length*.7)?'champ':null,C.got>=Math.ceil(C.list.length*.7)?null:[BHINT(Math.ceil(C.list.length*.7),C.list.length)])}else cNew()}
+$('#c-next').onclick=cNext;
+
+/* ---------- test: עוגיות בצרורות ---------- */
+const X={list:[],i:0,ans:[],st:'idle',q:null,ks:[]};
+const xN=n=>n<=1?10:10+2*n;
+const BONUS=[100,90,85,75,65,60];
+const xCookies=(nT,okc,N)=>nT>=10?(N-okc<BONUS.length?BONUS[N-okc]:okc*2):Math.ceil(okc*1.5);
+function xSetup(){$('#x-setup').hidden=false;$('#x-play').hidden=true;$('#x-res').hidden=true;
+  multiTables($('#x-k'),S.test,()=>{const n=S.test.ks.length;$('#x-info').textContent=n?`${xN(n)} שאלות · 30 שניות לכל שאלה · בלי לוח הכפל`:T('בחרי לפחות לוח אחד','בחר לפחות לוח אחד');$('#x-go').disabled=!n})}
+function xBuild(ks){const N=xN(ks.length),per=ks.map(()=>Math.floor(N/ks.length));let rem=N-per.reduce((s,v)=>s+v,0);
+  shuffle(ks.map((_,i)=>i)).slice(0,rem).forEach(i=>per[i]++);
+  const list=[];ks.forEach((k,ii)=>shuffle(ALL).slice(0,per[ii]).forEach(i=>{const r=Math.random(),type=r<.5?'mul':r<.8?'div':'miss';
+    const[a,b]=Math.random()<.5?[k,i]:[i,k];const q=mk(type,a,b);q.k=k;list.push(q)}));return shuffle(list)}
+$('#x-go').onclick=()=>{audio();if(!S.test.ks.length)return;X.ks=[...S.test.ks];X.list=xBuild(X.ks);X.i=0;X.ans=[];X.active=true;hoverPopped=false;lockWhy='test';
+  document.body.classList.add('locked');$('#curtain').classList.remove('open');$('#x-setup').hidden=true;$('#x-play').hidden=false;$('#x-back').hidden=true;xNew()};
+function xNew(){X.q=X.list[X.i];inp='';X.st='ask';
+  cur={active:()=>X.st==='ask',draw:xEq,ok:()=>xRecord(+inp),enter:()=>{}};
+  xEq();$('#x-hud').textContent=`שאלה ${X.i+1} מתוך ${X.list.length}`;msg('#x-msg','');padOn('#s-test',true);
+  runTimer(30,(p,left)=>{$('#x-bar').style.width=(100-p*100)+'%';$('#x-sec').textContent=Math.ceil(left)},()=>xRecord(null))}
+function xEq(){$('#x-eq').innerHTML=eqHtml(X.q,slot(''))}
+function xRecord(v){if(X.st!=='ask')return;stopTick();X.st='wait';const q=X.q,good=v===q.ans;X.ans.push({q,v,good});if(good)record(q.a,q.b,true);
+  msg('#x-msg',v===null?'הזמן נגמר':'נקלט');padOn('#s-test',false);tone([v===null?330:600],.12,.08);
+  later(()=>{X.i++;X.i>=X.list.length?xEnd():xNew()},v===null?900:400)}
+function xEnd(){X.active=false;cur=null;document.body.classList.remove('locked');$('#x-back').hidden=false;
+  const N=X.ans.length,okc=X.ans.filter(a=>a.good).length,ck=xCookies(X.ks.length,okc,N),pct=Math.round(okc/N*100),n=NM();
+  S.jar+=ck;S.hist.unshift({d:Date.now(),ks:X.ks,N,ok:okc,ck});S.hist=S.hist.slice(0,40);save();chime();jarFlush();
+  X.res={N,okc,ck,pct,d:new Date()};$('#x-bonus').hidden=pct<70;$('#x-bnote').hidden=pct>=70;
+  $('#x-title').textContent=pct===100?T(`מושלמת, ${n}!`,`מושלם, ${n}!`):pct>=80?`כל הכבוד, ${n}!`:pct>=60?`עבודה יפה, ${n}!`:'כל מבחן הוא עוד תרגול. ממשיכים!';
+  $('#x-ok').textContent=`${okc} / ${N}`;$('#x-ck').textContent=ck;
+  $('#x-break').innerHTML=X.ks.map(k=>{const r=X.ans.filter(a=>a.q.k===k),g=r.filter(a=>a.good).length;return`<div class="brow"><span>לוח ${k}</span><span class="track"><i style="width:${r.length?g/r.length*100:0}%"></i></span><span class="n">${g} / ${r.length}</span></div>`}).join('');
+  const bad=X.ans.filter(a=>!a.good);$('#x-mistbox').hidden=!bad.length;
+  $('#x-mist').innerHTML=bad.map(a=>`<li>${E(eqText(a.q))} <small>(${a.v===null?'לא נענה בזמן':'נענה '+a.v})</small></li>`).join('');
+  $('#x-pe').value=S.profile&&S.profile.pe||'';
+  const c=S.cls;$('#x-teacher').hidden=!(c&&c.e);if(c&&c.e)$('#x-teacher').textContent=`עותק יישלח גם ל${c.t?'מורה '+c.t:'מורה'} (${c.e}).`;
+  mailUpdate();xSendReset();$('#x-play').hidden=true;$('#x-res').hidden=false;window.scrollTo(0,0)}
+function mailText(){const r=X.res,n=NM()||'התלמיד/ה',c=S.cls,dt=r.d.toLocaleDateString('he-IL')+' '+r.d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+  const L=[];L.push('שלום,','',`${n} ${T('סיימה','סיים')} את המבחן "עוגיות בצרורות" במשחק עוגיית הכפל.`,`תאריך: ${dt}`);
+  if(c)L.push(classLine(c)+(c.t?` · המורה: ${c.t}`:''));
+  L.push(`לוחות במבחן: ${X.ks.join(', ')}`,`תשובות נכונות: ${r.okc} מתוך ${r.N} (${r.pct}%)`,`עוגיות שהרוויח/ה: ${r.ck}`,'','פירוט לפי לוחות:');
+  X.ks.forEach(k=>{const a=X.ans.filter(x=>x.q.k===k);L.push(`לוח ${k}: ${a.filter(x=>x.good).length} מתוך ${a.length}`)});
+  const bad=X.ans.filter(a=>!a.good);if(bad.length){L.push('','תרגילים לחזור עליהם:');bad.forEach(a=>L.push(`${eqText(a.q)}  (${a.v===null?'לא נענה בזמן':'התשובה שניתנה: '+a.v})`))}
+  L.push('','--',`נתונים: KEFEL|v1|${n}|${c?c.c:''}|${c?c.s:''}|${c?c.y:''}|${X.ks.join(',')}|${r.okc}|${r.N}|${r.ck}|${r.d.toISOString()}`);
+  return L.join('\n')}
+const mailSubject=()=>`עוגיית הכפל: תוצאות מבחן של ${NM()}${S.cls?' · כיתה '+S.cls.c:''}`;
+function mailUpdate(){const pe=str($('#x-pe').value,80),te=S.cls&&S.cls.e||'',to=okMail(pe)?pe:te,cc=okMail(pe)&&te?te:'';
+  const body=mailText();$('#x-txt').textContent=body;
+  $('#x-mail').href=`mailto:${encodeURIComponent(to).replace('%40','@')}?${cc?'cc='+encodeURIComponent(cc).replace('%40','@')+'&':''}subject=${encodeURIComponent(mailSubject())}&body=${encodeURIComponent(body.replace(/\n/g,'\r\n'))}`}
+$('#x-pe').oninput=()=>{const pe=str($('#x-pe').value,80);if(S.profile&&(okMail(pe)||!pe)){S.profile.pe=pe;save()}mailUpdate()};
+const breakText=()=>X.ks.map(k=>{const a=X.ans.filter(x=>x.q.k===k);return`לוח ${k}: ${a.filter(x=>x.good).length} מתוך ${a.length}`}).join('\n');
+const mistText=()=>X.ans.filter(a=>!a.good).map(a=>`${eqText(a.q)}  (${a.v===null?'לא נענה בזמן':'התשובה שניתנה: '+a.v})`).join('\n');
+function xSendReset(){X.sent=false;const b=$('#x-send');b.hidden=!API_URL;b.disabled=false;b.textContent='שליחת התוצאות';$('#x-consent').checked=false;$('#x-consent').closest('.consent').hidden=!API_URL;
+  $('#x-verify').hidden=true;$('#x-verify').innerHTML='';msg('#x-smsg','');$('#x-mail').classList.toggle('main',!API_URL)}
+async function xSend(){if(X.sent)return;const pe=str($('#x-pe').value,80),c=S.cls,te=c&&c.e&&c.et?c.e:'';
+  if(!$('#x-consent').checked){msg('#x-smsg','צריך לסמן קודם את אישור ההורה');return}
+  if(pe&&!okMail(pe)){msg('#x-smsg','כתובת המייל לא נראית תקינה');return}
+  if(!pe&&!te){msg('#x-smsg','צריך למלא את המייל של ההורים');return}
+  if(pe&&!S.vt[pe.toLowerCase()]){msg('#x-smsg','');verifyUI($('#x-verify'),pe,()=>xSend());return}
+  const r=X.res,b=$('#x-send');b.disabled=true;msg('#x-smsg','שולחים...');
+  try{const res=await api({action:'result',consent:true,name:NM(),g:G(),cls:c?c.c:'',school:c?c.s:'',city:c?c.y:'',teacher:c?c.t:'',tables:X.ks.join(', '),ok:r.okc,n:r.N,cookies:r.ck,
+      breakdown:breakText(),mistakes:mistText(),pe,pet:pe?S.vt[pe.toLowerCase()]:'',te,tet:te?c.et:''});
+    if(res.ok&&res.sent){X.sent=true;b.textContent='נשלח';msg('#x-smsg',`נשלח! התוצאות בדרך ${pe&&te?'להורים ולמורה':pe?'להורים':'למורה'}.`)}
+    else if(res.ok){b.disabled=false;msg('#x-smsg','התוצאות נשמרו, אבל המייל לא יצא כי הגענו למגבלת השליחה היומית. אפשר לשלוח מאפליקציית המייל.')}
+    else if(res.err==='bad token'&&pe){delete S.vt[pe.toLowerCase()];save();b.disabled=false;xSend()}
+    else{b.disabled=false;msg('#x-smsg','השליחה לא הצליחה. אפשר לנסות שוב, או לשלוח מאפליקציית המייל.')}}
+  catch(e){b.disabled=false;msg('#x-smsg','אין חיבור לשרת כרגע. אפשר לנסות שוב, או לשלוח מאפליקציית המייל.')}}
+$('#x-send').onclick=()=>xSend();
+$('#x-copy').onclick=()=>copyText(mailSubject()+'\n\n'+mailText(),$('#x-copy'));
+$('#x-again').onclick=xSetup;$('#x-bonus').onclick=()=>bonusStart('test');
+
+/* ---------- bonus: times-board puzzles + fortune cookie ---------- */
+const WISHES=[
+ 'שהפלוצים שלך יריחו כמו פרחים.',
+ ['מחר תמצאי גרב שנעלמה לפני שנה. היא התגעגעה אלייך.','מחר תמצא גרב שנעלמה לפני שנה. היא התגעגעה אליך.'],
+ 'מספרי המזל שלך: 6, 7 ו-42. כן, 42 זה בדיוק 6 כפול 7.',
+ ['בשבוע הבא תצחקי כל כך חזק שייצא לך שוקו מהאף.','בשבוע הבא תצחק כל כך חזק שייצא לך שוקו מהאף.'],
+ 'החלומות שלך הלילה יהיו בטעם שוקולד צ׳יפס.',
+ 'תחזית מזג האוויר שלך: 100% סיכוי לחיוכים, עם רוחות קלות של צחוק.',
+ 'שהנמלים יעמדו בתור לבקש ממך חתימה.',
+ ['בקרוב תלמדי את הכלב לספור עד 2. הוא יגיע עד 1, וגם זה הישג.','בקרוב תלמד את הכלב לספור עד 2. הוא יגיע עד 1, וגם זה הישג.'],
+ 'שהשיהוקים שלך תמיד יהיו בקצב של שיר.',
+ ['שתמיד תמצאי את השלט של הטלוויזיה כבר בפעם הראשונה.','שתמיד תמצא את השלט של הטלוויזיה כבר בפעם הראשונה.'],
+ ['אזהרה: את עלולה להיות חכמה מדי בשביל המשחק הזה.','אזהרה: אתה עלול להיות חכם מדי בשביל המשחק הזה.'],
+ 'הכוכבים אומרים: היום ממש לא יום טוב לברוקולי.',
+ 'שהכרית שלך תמיד תהיה קרירה מהצד השני.',
+ ['שהתור לגלידה יהיה תמיד הכי קצר בדיוק כשאת מגיעה.','שהתור לגלידה יהיה תמיד הכי קצר בדיוק כשאתה מגיע.'],
+ 'כל פעם שמישהו אומר "שבע כפול שמונה", איפשהו בעולם פינגווין מחייך.',
+ ['בעוד עשר שנים תיזכרי ברגע הזה ותגידי: "וואו, הייתי גאונה".','בעוד עשר שנים תיזכר ברגע הזה ותגיד: "וואו, הייתי גאון".'],
+ 'שיהיה לך יום רך וחמים כמו בצק עוגיות.',
+ ['מישהו יחשוב עלייך היום ויגיד "וואו".','מישהו יחשוב עליך היום ויגיד "וואו".'],
+ ['דוב קוטב רחוק מאוד שמע עלייך וחייך.','דוב קוטב רחוק מאוד שמע עליך וחייך.'],
+ 'שהפיהוק הבא שלך יהיה הכי מלכותי בכיתה.',
+ 'שהטוסט שלך תמיד ייפול על הצד בלי החמאה.',
+ 'מזל גדול מחכה לך בכיס של מכנסיים ישנים. אולי עשרה שקלים, אולי סוכרייה.',
+ ['החתול של השכנים חושב שאת מגניבה. הוא פשוט ביישן מדי להגיד.','החתול של השכנים חושב שאתה מגניב. הוא פשוט ביישן מדי להגיד.'],
+ 'שהחיבוק הבא שלך יהיה ארוך בשנייה אחת מהרגיל.',
+ 'שתמיד יישאר לך מקום בבטן לעוד עוגייה.',
+ ['עתיד מזהיר מחכה לך. כדאי להצטייד במשקפי שמש.','עתיד מזהיר מחכה לך. כדאי להצטייד במשקפי שמש.'],
+ ['נבואה: מחר תפגשי מספר זוגי. אולי אפילו שניים.','נבואה: מחר תפגוש מספר זוגי. אולי אפילו שניים.'],
+ 'שהשרוכים שלך יקשרו את עצמם לבד.',
+ ['יום אחד תפתחי מאפייה ותמכרי עוגיות בצורת 7.','יום אחד תפתח מאפייה ותמכור עוגיות בצורת 7.'],
+ 'שהציפורים מחוץ לחלון ישירו לך כל בוקר שיר על לוח הכפל.',
+ 'שהגרביים שלך תמיד יהיו יבשות, גם אחרי שלוליות.',
+ ['השמיים צופים: מחר תקבלי מחמאה ממישהו שלא ציפית לו. אולי מהמקרר.','השמיים צופים: מחר תקבל מחמאה ממישהו שלא ציפית לו. אולי מהמקרר.']
+];
+let lastWish=-1;
+function wish(){let i;do{i=Math.floor(Math.random()*WISHES.length)}while(i===lastWish);lastWish=i;const w=WISHES[i];return Array.isArray(w)?T(w[0],w[1]):w}
+const B={mode:'',type:'',rows:[],cols:[],cells:[],tries:0,done:false,sel:-1,slots:[],tiles:[],order:[],pick:-1};
+let lockWhy='test';
+function bonusStart(mode){B.mode=mode;B.tries=0;B.done=false;B.type=rnd(['fill','reorder','odd','fix']);bBuild();go('bonus')}
+const bSpan=(k,n)=>{const s=Math.max(1,Math.min(11-n,k-Math.floor(Math.random()*n)));return Array.from({length:n},(_,i)=>s+i)};
+function bBuild(){const k=rnd(S.tables.length?S.tables:ALL);
+  if(B.type==='fill'||B.type==='odd'){B.rows=bSpan(k,4);B.cols=bSpan(rnd(ALL),5)}else{B.rows=[k];B.cols=bSpan(rnd(ALL),6)}
+  B.cells=[];B.rows.forEach(a=>B.cols.forEach(b=>B.cells.push({a,b,v:a*b,show:a*b,st:'',in:''})));const n=B.cells.length;
+  if(B.type==='fill'){shuffle(B.cells.map((_,i)=>i)).slice(0,3).forEach(i=>{B.cells[i].empty=true});B.sel=B.cells.findIndex(c=>c.empty)}
+  if(B.type==='odd'){const c=B.cells[Math.floor(Math.random()*n)];let w,g=0;do{w=c.v+rnd([1,-1,2,-2,c.a,-c.a,c.b,-c.b,10]);g++}while((w<=0||w===c.v||B.cells.some(x=>x!==c&&x.v===w&&(x.a===c.a||x.b===c.b)))&&g<50);c.show=w;c.odd=true}
+  if(B.type==='reorder'){B.slots=B.cells.map(()=>null);B.tiles=shuffle(B.cells.map((c,i)=>({id:i,v:c.v,used:false})))}
+  if(B.type==='fix'){const i=Math.floor(Math.random()*n);let j;do{j=Math.floor(Math.random()*n)}while(j===i);B.order=B.cells.map((_,x)=>x);[B.order[i],B.order[j]]=[B.order[j],B.order[i]];B.pick=-1}}
+function bSetup(){document.body.classList.add('locked');lockWhy='bonus';$('#curtain').classList.remove('open');hoverPopped=false;
+  const tap=T('לחצי','לחץ'),t={fill:[T('מלאי את הקוביות הריקות','מלא את הקוביות הריקות'),`${tap} על קובייה ריקה ${T('והקלידי','והקלד')} את המספר שחסר בה.`],
+    reorder:[T('סדרי מחדש את השורה','סדר מחדש את השורה'),`הקוביות של שורת ה-${B.rows[0]} התפזרו. ${tap} עליהן לפי הסדר, משמאל לימין, כדי להחזיר אותן למקום. לחיצה על קובייה בלוח מחזירה אותה למטה.`],
+    odd:[T('מצאי את היוצא דופן','מצא את היוצא דופן'),`באחת הקוביות מסתתר מספר שגוי. ${tap} עליה.`],
+    fix:[T('תקני את הסדר','תקן את הסדר'),`שתי קוביות בשורת ה-${B.rows[0]} התחלפו ביניהן. ${tap} על שתיהן כדי להחליף אותן, ואז על "בדיקה".`]}[B.type];
+  $('#b-title').textContent=t[0];$('#b-text').textContent=t[1];msg('#b-msg',T('פתרי נכון ועוגיית המזל תיפתח','פתור נכון ועוגיית המזל תיפתח'));
+  $('#b-fortune').classList.remove('open');$('#b-fc').classList.remove('shake');$('#b-slip').textContent='';$('#b-after').hidden=true;
+  $('#b-padbox').hidden=B.type!=='fill';$('#b-check').hidden=B.type==='fill'||B.type==='odd';
+  inp=B.type==='fill'?'':inp;cur=B.type==='fill'?{empty:true,active:()=>!B.done,draw:()=>{const c=B.cells[B.sel];if(c){c.in=inp;c.st=''}bRender()},ok:bOk,enter:()=>{}}:null;
+  bRender()}
+function bCell(c,i){
+  if(B.type==='fill')return c.empty?`<button data-i="${i}" class="emp${B.sel===i&&!B.done?' sel':''} ${c.st}" aria-label="${c.a} כפול ${c.b}">${esc(c.in)}</button>`:`<span class="g">${c.v}</span>`;
+  if(B.type==='odd')return`<button data-i="${i}" class="g ${c.st}">${c.show}</button>`;
+  if(B.type==='reorder'){const s=B.slots[i];return`<button data-i="${i}" class="${s==null?'emp':'tile'} ${c.st}">${s==null?'':B.cells[s].v}</button>`}
+  return`<button data-i="${i}" class="g${B.pick===i?' sel':''} ${c.st}">${B.cells[B.order[i]].v}</button>`}
+function bRender(){const g=$('#b-grid');g.style.gridTemplateColumns=`repeat(${B.cols.length+1},var(--cs))`;
+  let h='<span class="corner">×</span>'+B.cols.map(b=>`<span class="h">${b}</span>`).join('');
+  B.rows.forEach((a,ri)=>{h+=`<span class="h">${a}</span>`;B.cols.forEach((b,ci)=>{const i=ri*B.cols.length+ci;h+=bCell(B.cells[i],i)})});g.innerHTML=h;
+  const tr=$('#b-tray');tr.hidden=B.type!=='reorder';if(B.type==='reorder')tr.innerHTML=B.tiles.filter(t=>!t.used).map(t=>`<button class="tile" data-t="${t.id}">${t.v}</button>`).join('')}
+$('#b-grid').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b||B.done)return;const i=+b.dataset.i;audio();
+  if(B.type==='fill'){B.sel=i;inp=B.cells[i].in||'';bRender()}
+  else if(B.type==='odd')bOdd(i);
+  else if(B.type==='reorder'){if(B.slots[i]!=null){B.tiles.find(t=>t.id===B.slots[i]).used=false;B.slots[i]=null;B.cells[i].st='';bRender()}}
+  else{if(B.pick<0)B.pick=i;else if(B.pick===i)B.pick=-1;else{[B.order[B.pick],B.order[i]]=[B.order[i],B.order[B.pick]];B.pick=-1;B.cells.forEach(c=>c.st='');tone([700],.1,.06)}bRender()}};
+$('#b-tray').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||B.done)return;audio();const t=B.tiles.find(x=>x.id===+b.dataset.t),i=B.slots.findIndex(s=>s==null);if(i<0)return;B.slots[i]=t.id;t.used=true;tone([520+i*40],.1,.06);bRender()};
+function bOk(){const miss=B.cells.findIndex(c=>c.empty&&!c.in);if(miss>=0){B.sel=miss;inp='';bRender();msg('#b-msg','חסרות עוד קוביות');return}bCheck()}
+$('#b-check').onclick=()=>{if(!B.done){audio();bCheck()}};
+function bCheck(){let good;
+  if(B.type==='fill'){B.cells.forEach(c=>{if(c.empty)c.st=+c.in===c.v?'ok':'bad'});good=B.cells.every(c=>!c.empty||c.st==='ok')}
+  else if(B.type==='reorder'){if(B.slots.some(s=>s==null)){msg('#b-msg','צריך להחזיר את כל הקוביות לשורה');return}B.cells.forEach((c,i)=>c.st=B.slots[i]===i?'ok':'bad');good=B.cells.every(c=>c.st==='ok')}
+  else{B.cells.forEach((c,i)=>c.st=B.order[i]===i?'ok':'bad');good=B.order.every((v,i)=>v===i)}
+  if(good)return bWin();oops();B.tries++;
+  if(B.tries<2){msg('#b-msg',T('כמעט! הקוביות האדומות עוד לא נכונות. נסי לתקן','כמעט! הקוביות האדומות עוד לא נכונות. נסה לתקן'));if(B.type==='fill'){B.sel=B.cells.findIndex(c=>c.st==='bad');inp=''}bRender()}
+  else bLose()}
+function bOdd(i){const c=B.cells[i];if(c.odd){c.st='ok';return bWin()}oops();c.st='bad';B.tries++;
+  if(B.tries<2){msg('#b-msg','לא בקובייה הזאת. יש עוד ניסיון אחד');bRender()}else bLose()}
+function bWin(){B.done=true;cur=null;S.jar++;save();chime();jarFlush();B.cells.forEach(c=>{if(c.st!=='ok'&&(B.type!=='odd'))c.st=c.st||''});bRender();
+  msg('#b-msg',`${praise()} עוגיית המזל נפתחת...`);$('#b-slip').textContent=wish();$('#b-fortune').classList.add('open');bAfter()}
+function bLose(){B.done=true;cur=null;
+  if(B.type==='fill')B.cells.forEach(c=>{if(c.empty&&c.st!=='ok'){c.in=String(c.v);c.st='reveal'}});
+  if(B.type==='reorder'){B.slots=B.cells.map((_,i)=>i);B.tiles.forEach(t=>t.used=true);B.cells.forEach(c=>{if(c.st==='bad')c.st='reveal'})}
+  if(B.type==='fix'){B.cells.forEach((c,i)=>{if(B.order[i]!==i)c.st='reveal'});B.order=B.cells.map((_,i)=>i)}
+  if(B.type==='odd')B.cells.forEach(c=>{if(c.odd){c.show=c.v;c.st='reveal'}});
+  bRender();shake($('#b-fc'));msg('#b-msg','הפעם העוגייה נשארה סגורה. בכחול: הפתרון. בפעם הבאה היא תיפתח!');bAfter()}
+function bAfter(){$('#b-padbox').hidden=true;$('#b-check').hidden=true;$('#b-after').hidden=false;later(()=>$('#b-back').focus(),300)}
+$('#b-back').onclick=()=>go(B.mode);
+
+/* ---------- server (Google Apps Script) ---------- */
+async function api(d){if(!API_URL)throw new Error('no server');const ac=new AbortController(),t=setTimeout(()=>ac.abort(),20000);
+  try{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(Object.assign({app:'kefel'},d)),signal:ac.signal});return await r.json()}finally{clearTimeout(t)}}
+function verifyUI(el,email,onToken){el.hidden=false;
+  el.innerHTML='<p>שלחנו קוד בן 6 ספרות אל <b dir="ltr"></b>. כדאי לבדוק גם בתיקיית הספאם.</p><div class="vrow"><input class="vcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="קוד אימות"><button class="btn main vgo">אימות</button></div><button class="linkbtn vagain">לשלוח קוד חדש</button><div class="msg vmsg" aria-live="polite"></div>';
+  el.querySelector('b').textContent=email;const inp=el.querySelector('.vcode'),m=el.querySelector('.vmsg');
+  const send=async()=>{m.textContent='שולחים קוד...';try{const r=await api({action:'verify_start',email});m.textContent=r.ok?'הקוד נשלח.':r.err==='limit'?'נשלחו היום יותר מדי קודים לכתובת הזאת. אפשר לנסות שוב מחר.':'לא הצלחנו לשלוח קוד. נסו שוב בעוד רגע.'}catch(e){m.textContent='אין חיבור לשרת כרגע. נסו שוב בעוד רגע.'}};
+  el.querySelector('.vagain').onclick=send;
+  el.querySelector('.vgo').onclick=async()=>{const code=inp.value.replace(/\D/g,'');if(code.length!==6){m.textContent='הקוד צריך להיות 6 ספרות';return}m.textContent='בודקים...';
+    try{const r=await api({action:'verify_check',email,code});if(r.ok&&r.token){S.vt[email.toLowerCase()]=r.token;save();el.hidden=true;el.innerHTML='';onToken(r.token)}
+      else m.textContent=r.err==='tries'?'יותר מדי ניסיונות. בקשו קוד חדש.':r.err==='expired'?'הקוד פג. בקשו קוד חדש.':'הקוד לא נכון. נסו שוב.'}catch(e){m.textContent='אין חיבור לשרת כרגע. נסו שוב בעוד רגע.'}};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')el.querySelector('.vgo').click()});send();setTimeout(()=>inp.focus(),50)}
+
+/* ---------- moving progress to another device / the new address ---------- */
+function exportLink(){const o={v:1,p:S.profile,m:S.m,j:S.jar,h:S.hist.slice(0,12),c:S.cls,s:S.snd};return APP_URL+'#mv'+b32e(new TextEncoder().encode(JSON.stringify(o)))}
+function readMove(){const h=location.hash.replace(/^#/,'');if(!/^mv[a-z2-7]{8,}$/.test(h))return false;let o=null;
+  try{o=JSON.parse(new TextDecoder().decode(b32d(h.slice(2))))}catch(e){}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(!o||o.v!==1)return false;
+  const p=o.p&&typeof o.p==='object'&&str(o.p.name,24)?{name:str(o.p.name,24),g:o.p.g==='m'?'m':'f',pe:okMail(str(o.p.pe,80))?str(o.p.pe,80):''}:null,jj=Math.max(0,Math.min(100000,Math.round(+o.j||0)));
+  const apply=()=>{if(p&&!S.profile)S.profile=p;
+    if(o.m&&typeof o.m==='object')for(const[k,v] of Object.entries(o.m))if(/^\d{1,2}x\d{1,2}$/.test(k))S.m[k]=Math.max(S.m[k]||0,Math.min(2,Math.round(+v)||0));
+    S.jar=Math.max(S.jar,jj);
+    if(Array.isArray(o.h)){const seen=new Set(S.hist.map(x=>x.d));o.h.forEach(x=>{if(x&&+x.d&&!seen.has(+x.d)&&Array.isArray(x.ks))S.hist.push({d:+x.d,ks:x.ks.map(Number).filter(n=>n>=1&&n<=10),N:+x.N||0,ok:+x.ok||0,ck:+x.ck||0})});S.hist.sort((a,b)=>b.d-a.d);S.hist=S.hist.slice(0,40)}
+    if(o.c&&!S.cls)S.cls=cleanCfg(o.c);if(SOUNDS.some(x=>x[0]===o.s))S.snd=o.s;
+    save();jarSync();board();applyG();go(S.profile?'home':'profile');pop('ההתקדמות הועברה!',`${p?p.name+', ':''}הלוח, הצנצנת והמבחנים מחכים כאן.`)};
+  if(!S.profile&&!S.jar&&!Object.keys(S.m).length){apply();return true}
+  box('להעביר לכאן את ההתקדמות?',`נמצאה התקדמות${p?' של '+p.name:''}: ${jj} עוגיות בצנצנת. היא תתווסף למה שכבר יש במכשיר הזה.`,'להעביר','לא עכשיו',apply);return true}
+
+/* ---------- 90s arcade intro ---------- */
+function intro(){const el=$('#intro'),cv=$('#i-cv');if(!el||!cv)return;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+  const C=12,O=2,hs=S.jar|0,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const F={'0':'7555 7','1':'2622 7','2':'7174 7','3':'7171 7','4':'5571 1','5':'7471 7','6':'7475 7','7':'7111 1','8':'7575 7','9':'7571 7',
+    S:'7471 7',C:'7444 7',O:'7555 7',R:'7565 5',E:'7464 7',H:'5575 5',I:'7222 7','-':'0070 0',' ':'0000 0'};
+  const txt=(t,x,y,col)=>{g.fillStyle=col;[...t].forEach((ch,k)=>{const rows=(F[ch]||F[' ']).replace(' ','');[...rows].forEach((r,j)=>{const b=+r;for(let i=0;i<3;i++)if(b&(4>>i))g.fillRect(x+k*4+i,y+j,1,1)})})};
+  const pad=(n,l)=>String(n).padStart(l,'0');
+  const SPR=['..oooooo..','.obbbbbbo.','obbdbbbbbo','obbbbbdbbo','obdbbbbbbo','obbbbdbbbo','obbbbbbdbo','.obdbbbbo.','..oooooo..'];
+  const PAL={o:'#5a2a12',b:'#e9a95a',d:'#5a2a12'};
+  const cookie=(x,y)=>SPR.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!=='.'){g.fillStyle=PAL[c];g.fillRect(x+1+i,y+1+j,1,1)}}));
+  const gy=16,cell=(r,c)=>[O+c*(C+1),gy+r*(C+1)];
+  const order=[];for(let d=0;d<19;d++)for(let r=0;r<10;r++){const c=d-r;if(c>=0&&c<10)order.push([r,c])}
+  const t0=performance.now(),DROP=380,GAP=28;let score=0,done=false,raf;
+  function frame(now){const el2=now-t0;g.fillStyle='#14103a';g.fillRect(0,0,135,149);
+    score=0;const land=[];
+    order.forEach(([r,c],k)=>{const st=k*GAP,p=reduce?1:Math.min(1,Math.max(0,(el2-st)/DROP));land.push(p);if(p>=1)score+=(r+1)*(c+1)});
+    txt('SCORE',2,3,'#00e5ff');txt(pad(score,5),24,3,'#fff');txt('HI',80,3,'#ff4f8b');txt(pad(Math.max(hs,score),5),90,3,'#ffd23f');
+    for(let r=0;r<10;r++)for(let c=0;c<10;c++){const[x,y]=cell(r,c);g.fillStyle=(r+c)%2?'#221a55':'#2a2063';g.fillRect(x,y,C,C);
+      const n=String((r+1)*(c+1));txt(n,x+Math.round((C-n.length*4+1)/2),y+4,(r===0||c===0)?'#ff8cb3':'#4b3f8f')}
+    order.forEach(([r,c],k)=>{const p=land[k];if(p<=0)return;const[x,y]=cell(r,c);
+      if(p<1){const e=1-Math.pow(1-p,3),yy=-12+(y+12)*e;cookie(x,Math.round(yy))}
+      else{cookie(x,y);const age=el2-(k*GAP+DROP);if(age<120&&!reduce){g.fillStyle='rgba(255,255,255,.55)';g.fillRect(x,y,C,C)}}});
+    if(!done&&(reduce||el2>order.length*GAP+DROP+200)){done=true}
+    raf=requestAnimationFrame(frame)}
+  raf=requestAnimationFrame(frame);
+  let closed=false;const start=e=>{if(closed)return;if(e&&e.type==='keydown'&&['Shift','Control','Alt','Meta','Tab'].includes(e.key))return;closed=true;
+    const a=audio();if(a){try{const t=a.currentTime;[523,659,784,1047,784,1047].forEach((f,i)=>{const o=a.createOscillator(),v=a.createGain(),s=t+i*.075;o.type='square';o.frequency.value=f;v.gain.setValueAtTime(.0001,s);v.gain.linearRampToValueAtTime(.06,s+.01);v.gain.exponentialRampToValueAtTime(.0001,s+.12);o.connect(v).connect(a.destination);o.start(s);o.stop(s+.13)})}catch(x){}}
+    el.classList.add('out');document.removeEventListener('keydown',start,true);
+    setTimeout(()=>{cancelAnimationFrame(raf);el.remove();const f=$('#ask.show #ask-stay')||$('#pr-name:not([hidden])');if(f&&!X.active)try{f.focus()}catch(x){}},reduce?0:460);
+    if(e){e.preventDefault();e.stopPropagation()}};
+  el.addEventListener('click',start);document.addEventListener('keydown',start,true);el.focus()}
+
+/* ---------- navigation ---------- */
+function stopAll(){X.active=false;D.active=false;pausedAt=0;$('#ask').classList.remove('show');if(S.jar!==jarShown&&!$('#jarfx').classList.contains('show'))jarSync();stopTick();timers.forEach(clearTimeout);timers=[];document.body.classList.remove('locked');$('#x-back').hidden=false;$('#end').classList.remove('show');cur=null}
+function go(n){if(n!=='profile'&&n!=='teacher'&&!S.profile)n='profile';stopAll();$$('.screen').forEach(s=>s.hidden=s.id!=='s-'+n);window.scrollTo(0,0);
+  ({home:homeChips,profile:prSetup,teacher:tSetup,practice:pStart,ant:aSetup,duel:dSetup,match:mStart,champ:cSetup,test:xSetup,bonus:bSetup})[n]()}
+function homeChips(){chipRow($('#snd'),SOUNDS.map((x,i)=>[i,x[1]]),v=>(SOUNDS[v][0]===(S.snd||'bells')),v=>{S.snd=SOUNDS[v][0];save();chime(true)});chipRow($('#chips'),[[0,'הכל'],...ALL.map(i=>[i,String(i)])],v=>v?S.tables.includes(v):S.tables.length===10,v=>{const t=S.tables;S.tables=v===0?(t.length===10?[]:[...ALL]):t.includes(v)?t.filter(x=>x!==v):[...t,v].sort((x,y)=>x-y);save();board()})}
+function box(t,p,yes,no,onYes,onNo){$('#ask-t').textContent=t;$('#ask-p').textContent=p;$('#ask-go').textContent=yes;$('#ask-stay').textContent=no;
+  $('#ask-go').onclick=()=>{$('#ask').classList.remove('show');onYes()};$('#ask-stay').onclick=()=>{$('#ask').classList.remove('show');if(onNo)onNo()};$('#ask').classList.add('show');$('#ask-stay').focus()}
+function leave(fn){if(!X.active&&!D.active)return fn();pauseT();
+  box(X.active?'לצאת מהמבחן?':'לצאת מהמשחק?',X.active?'המבחן עוד לא נגמר, והתוצאות שלו לא יישמרו.':'המשחק עוד לא נגמר, והניקוד לא יישמר.','לצאת','להמשיך לשחק',fn,resumeT)}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){leave(()=>go(g.dataset.go));return}
+  const b=e.target.closest('[data-d],[data-act]');if(!b)return;if(b.dataset.d!==undefined)key(b.dataset.d);else if(b.dataset.act==='del')del();else ok()});
+document.addEventListener('keydown',e=>{if($('#ask').classList.contains('show')){if(e.key==='Escape')$('#ask-stay').click();return}if(e.target.matches('input,textarea')||$('#end').classList.contains('show')||$('#pop').classList.contains('show'))return;
+  const np=/^Numpad([0-9])$/.exec(e.code);
+  if(np||/^[0-9]$/.test(e.key)){key(np?np[1]:e.key);e.preventDefault()}
+  else if(e.key==='Backspace'||e.key==='Delete'){del();e.preventDefault()}
+  else if(e.key==='Enter'){if(e.target.closest('summary')||!cur)return;
+    if(cur.active&&cur.active()){ok();e.preventDefault()}
+    else if(!e.target.closest('button,a')&&cur.enter){cur.enter();e.preventDefault()}}
+  else if(e.key==='Escape')$('#curtain').classList.remove('open')});
+$('#snd-wrong').onclick=()=>oops(true);
+$('#mute').onclick=()=>{S.mute=!S.mute;save();$('#mute').textContent=S.mute?'שקט':'צליל'};
+$('#mute').textContent=S.mute?'שקט':'צליל';
+window.addEventListener('hashchange',()=>{if(readHash())go('profile');else readMove()});
+const fresh=readHash();
+jarSync();board();applyG();go(!S.profile||fresh?'profile':'home');readMove();intro();
+if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
