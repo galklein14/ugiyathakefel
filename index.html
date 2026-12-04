@@ -1056,8 +1056,25 @@ function readMove(){const h=location.hash.replace(/^#/,'');if(!/^mv[a-z2-7]{8,}$
 function intro(){const el=$('#intro'),cv=$('#i-cv');if(!el||!cv)return;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
   const C=12,O=2,hs=S.jar|0,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const F={'0':'7555 7','1':'2622 7','2':'7174 7','3':'7171 7','4':'5571 1','5':'7471 7','6':'7475 7','7':'7111 1','8':'7575 7','9':'7571 7',
-    S:'7471 7',C:'7444 7',O:'7555 7',R:'7565 5',E:'7464 7',H:'5575 5',I:'7222 7','-':'0070 0',' ':'0000 0'};
+    S:'7471 7',C:'7444 7',O:'7555 7',R:'7565 5',E:'7464 7',H:'5575 5',I:'7222 7','-':'0070 0',' ':'0000 0',Y:'5522 2',U:'5555 7',M:'5775 5','!':'2220 2'};
   const txt=(t,x,y,col)=>{g.fillStyle=col;[...t].forEach((ch,k)=>{const rows=(F[ch]||F[' ']).replace(' ','');[...rows].forEach((r,j)=>{const b=+r;for(let i=0;i<3;i++)if(b&(4>>i))g.fillRect(x+k*4+i,y+j,1,1)})})};
+  const GL={Y:['10001','01010','00100','00100','00100'],U:['10001','10001','10001','10001','01110'],M:['10001','11011','10101','10001','10001'],'!':['1','1','1','0','1']};
+  const big=(t,x,y,col,k)=>{g.fillStyle=col;let cx=x;[...t].forEach(ch=>{const gl=GL[ch];gl.forEach((r,j)=>[...r].forEach((b,i)=>{if(b==='1')g.fillRect(cx+i*k,y+j*k,k,k)}));cx+=(gl[0].length+1)*k})};
+  const hsh=(x,y)=>((x*73856093)^(y*19349663))>>>0;
+  /* the giant sufganiya: original pixel character, drawn pixel by pixel */
+  const donut=(cx,cy,Rr,open,sq)=>{const ry=Rr*sq,rx=Rr/sq;cx=Math.round(cx);cy=Math.round(cy);
+    for(let y=-Math.ceil(ry);y<=ry;y++)for(let x=-Math.ceil(rx);x<=rx;x++){const d=Math.hypot(x/rx,y/ry);if(d>1)continue;
+      const ny=y/ry;let c;
+      if(d>1-1.6/Rr)c='#7a3d12';
+      else if(Math.abs(ny-.06)<.11)c='#f6d9a6';
+      else if(ny<0)c=(hsh(x+99,y+99)%6===0&&ny<-.25)?'#fffaf2':'#e3a04d';
+      else c=ny>.7?'#b8692a':'#d4883a';
+      const jx=x/Rr,jy=(y/Rr)+.62;if(Math.hypot(jx*1.25,jy)<.24)c=(Math.hypot(jx+.07,jy+.07)<.07)?'#ff8a9c':'#d61f3c';
+      for(const ex of[-.36,.36]){const e=Math.hypot(x/Rr-ex,y/Rr+.02);if(e<.11)c=(Math.hypot(x/Rr-ex+.04,y/Rr+.06)<.04)?'#fff':'#3a1a0a'}
+      if(open>0){const mx=x/Rr,my=(y/Rr-.4);if((mx*mx)/(.34*.34*open+.001)+(my*my)/(.2*.2*open+.001)<1)c=my>.08*open?'#e8546f':'#5a1020'}
+      else{const mx=x/Rr,my=y/Rr;if(Math.abs(mx)<.26&&Math.abs(my-(.46-mx*mx*1.3))<.05)c='#5a1020'}
+      g.fillStyle=c;g.fillRect(cx+x,cy+y,1,1)}
+    if(Rr>20){g.fillStyle='#d61f3c';g.fillRect(cx-2,cy-Math.round(Rr*.4),2,3)}};
   const pad=(n,l)=>String(n).padStart(l,'0');
   const SPR=['..oooooo..','.obbbbbbo.','obbdbbbbbo','obbbbbdbbo','obdbbbbbbo','obbbbdbbbo','obbbbbbdbo','.obdbbbbo.','..oooooo..'];
   const PAL={o:'#5a2a12',b:'#e9a95a',d:'#5a2a12'};
@@ -1065,16 +1082,31 @@ function intro(){const el=$('#intro'),cv=$('#i-cv');if(!el||!cv)return;const g=c
   const gy=16,cell=(r,c)=>[O+c*(C+1),gy+r*(C+1)];
   const order=[];for(let d=0;d<19;d++)for(let r=0;r<10;r++){const c=d-r;if(c>=0&&c<10)order.push([r,c])}
   const t0=performance.now(),DROP=380,GAP=28;let score=0,done=false,raf;
+  const DCX=67,DCY=82,FILL=order.length*GAP+DROP,D0=FILL+350,DD=520,E0=D0+DD+250,EG=16,EF=300;
+  const eat=order.map(([r,c],k)=>{const[x,y]=cell(r,c);return{k,x,y,d:Math.hypot(x+5-DCX,y+5-DCY)}}).sort((a,b)=>a.d-b.d);
+  const eatAt=new Array(order.length);eat.forEach((e,i)=>eatAt[e.k]=E0+i*EG);const EEND=E0+(order.length-1)*EG+EF,FIN=EEND+150;
   function frame(now){const el2=now-t0;g.fillStyle='#fff3f6';g.fillRect(0,0,135,149);
     score=0;const land=[];
     order.forEach(([r,c],k)=>{const st=k*GAP,p=reduce?1:Math.min(1,Math.max(0,(el2-st)/DROP));land.push(p);if(p>=1)score+=(r+1)*(c+1)});
     txt('SCORE',2,3,'#b02a5b');txt(pad(score,5),24,3,'#4a2418');txt('HI',80,3,'#e2457a');txt(pad(Math.max(hs,score),5),90,3,'#4a2418');
     for(let r=0;r<10;r++)for(let c=0;c<10;c++){const[x,y]=cell(r,c);g.fillStyle=(r+c)%2?'#ffd1df':'#ffe3ec';g.fillRect(x,y,C,C);
       const n=String((r+1)*(c+1));txt(n,x+Math.round((C-n.length*4+1)/2),y+4,(r===0||c===0)?'#e2457a':'#f0a3bd')}
+    const T=reduce?FIN+2000:el2;
     order.forEach(([r,c],k)=>{const p=land[k];if(p<=0)return;const[x,y]=cell(r,c);
+      if(T>=eatAt[k])return;
       if(p<1){const e=1-Math.pow(1-p,3),yy=-12+(y+12)*e;cookie(x,Math.round(yy))}
       else{cookie(x,y);const age=el2-(k*GAP+DROP);if(age<120&&!reduce){g.fillStyle='rgba(255,255,255,.7)';g.fillRect(x,y,C,C)}}});
-    if(!done&&(reduce||el2>order.length*GAP+DROP+200)){done=true}
+    /* the sufganiya arrives, sucks in every cookie, and says YUM */
+    if(T>=D0){const pd=Math.min(1,(T-D0)/DD),bounce=pd<1?Math.abs(Math.sin(pd*Math.PI*2.5))*(1-pd)*.25:0;
+      const ate=eat.filter(e=>T>=e.k*0+eatAt[e.k]+EF).length,Rr=26+20*(ate/order.length),
+        cy=pd<1?-40+(DCY+40)*(1-Math.pow(1-pd,3)):DCY,
+        eating=T>=E0-120&&T<EEND+60,open=eating?.75+.25*Math.sin(T/45):0,
+        fin=T>=FIN?Math.min(1,(T-FIN)/350):0,sq=1+bounce-(fin<1&&fin>0?Math.sin(fin*Math.PI)*.12:0);
+      eat.forEach(e=>{const st=eatAt[e.k];if(T<st||T>=st+EF)return;const q=(T-st)/EF,qq=q*q,
+        tx=DCX-5,ty=cy+Rr*.4-5;cookie(Math.round(e.x+(tx-e.x)*qq),Math.round(e.y+(ty-e.y)*qq))});
+      donut(DCX,cy,Rr,open,sq);
+      if(T>=FIN){const blink=reduce||Math.floor((T-FIN)/260)%2===0;if(blink){g.fillStyle='#fff3f6';g.fillRect(DCX-33,15,66,21);big('YUM!',DCX-29,19,'#4a2418',3);big('YUM!',DCX-30,18,'#e2457a',3)}}}
+    if(!done&&T>FIN+400){done=true}
     raf=requestAnimationFrame(frame)}
   raf=requestAnimationFrame(frame);
   let closed=false;const start=e=>{if(closed)return;if(e&&e.type==='keydown'&&['Shift','Control','Alt','Meta','Tab'].includes(e.key))return;closed=true;
