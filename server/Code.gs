@@ -13,6 +13,7 @@
  *  - מגבלות יומיות: עד 3 קודים ועד 5 מיילי תוצאות לכל כתובת, ועד 90 מיילים בסך הכול (מתחת למכסת ג׳ימייל).
  */
 
+const SHEET_ID = '1YfcMhe4X-mibMPJ6OJWOxgxZJleKxRSegqDxDfDFONQ'; // הגיליון 'עוגיית הכפל - תוצאות'
 const SHEET_NAME = 'תוצאות';
 const LIMITS = { total: 90, codesPerAddress: 3, resultsPerAddress: 5 };
 const HEADERS = ['תאריך', 'שם', 'כיתה', 'בית ספר', 'עיר', 'מורה', 'לוחות במבחן', 'נכונות', 'מתוך', 'אחוז',
@@ -145,7 +146,7 @@ function count_(kind, addr, perAddress) {
   return true;
 }
 function getSheet_() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = SpreadsheetApp.openById(SHEET_ID);
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) sh = ss.insertSheet(SHEET_NAME);
   if (sh.getLastRow() === 0) {
