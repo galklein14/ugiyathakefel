@@ -289,7 +289,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
   <div id="pr-rosterbox" hidden><div class="field">לחיצה על השם שלך<div class="roster" id="pr-roster"></div></div></div>
   <label class="field">השם שלי<input type="text" id="pr-name" maxlength="24" autocomplete="off"></label>
   <div class="field">איך לפנות אליי?<div class="chips" id="pr-g"></div></div>
-  <label class="field">המייל של ההורים <small>לא חובה. אליו יישלחו תוצאות המבחנים, רק כשתבחרו לשלוח. <a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></small><input type="email" id="pr-pe" maxlength="80" autocomplete="email" inputmode="email"></label>
+  <label class="field">המייל של ההורים <small>לא חובה. אליו יישלחו תוצאות המבחנים, רק כשתבחרו לשלוח. המיילים מגיעים מ-<bdi dir="ltr">ugiyat.hakefel@gmail.com</bdi>, וכדאי לבדוק גם בתיקיית הספאם. <a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></small><input type="email" id="pr-pe" maxlength="80" autocomplete="email" inputmode="email"></label>
   <div id="pr-err" class="msg"></div>
   <button class="btn main big" id="pr-save">יאללה, מתחילים</button>
   <div id="pr-histbox" hidden><h3 style="margin-top:22px">המבחנים שלי</h3><table class="hist"><thead><tr><th>תאריך</th><th>לוחות</th><th>נכונות</th><th>עוגיות</th></tr></thead><tbody id="pr-hist"></tbody></table></div>
@@ -340,7 +340,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
   <p class="story">ממלאים את פרטי הכיתה ומקבלים קישור אישי לכיתה. תלמיד שנכנס מהקישור בוחר את שמו מהרשימה, ותוצאות המבחנים שלו נשלחות גם אליכם במייל.</p>
   <div class="two">
     <label class="field">שם המורה<input type="text" id="tc-t" maxlength="40"></label>
-    <label class="field">המייל שלך <small>לכאן יגיעו תוצאות המבחנים</small><input type="email" id="tc-e" maxlength="80" inputmode="email"></label>
+    <label class="field">המייל שלך <small>לכאן יגיעו תוצאות המבחנים, מ-<bdi dir="ltr">ugiyat.hakefel@gmail.com</bdi>. כדאי לבדוק גם בתיקיית הספאם.</small><input type="email" id="tc-e" maxlength="80" inputmode="email"></label>
     <label class="field">שם הכיתה<input type="text" id="tc-c" maxlength="30" placeholder="למשל ג׳2"></label>
     <label class="field">בית הספר<input type="text" id="tc-s" maxlength="50"></label>
     <label class="field">עיר<input type="text" id="tc-y" maxlength="30"></label>
@@ -526,7 +526,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
   <div class="i-crt">
     <div class="i-logo" aria-hidden="true">עוגיית הכפל</div>
     <canvas id="i-cv" width="135" height="149" aria-hidden="true"></canvas>
-    <button class="i-start" id="i-start"><span class="i-blink">◀ לחצו כדי להתחיל</span><span class="i-en" dir="ltr">PRESS START</span></button>
+    <button class="i-start" id="i-start"><span class="i-blink">◀ לחצו כדי להתחיל</span><span class="i-en" dir="ltr">INSERT COIN</span></button>
     <div class="i-cr" dir="rtl">בס״ד · © 2026 גל קליין · <bdi dir="ltr">Kleinzmer</bdi></div>
   </div>
 </div>
@@ -939,7 +939,7 @@ async function xSend(){if(X.sent)return;const pe=str($('#x-pe').value,80),c=S.cl
   const r=X.res,b=$('#x-send');b.disabled=true;msg('#x-smsg','שולחים...');
   try{const res=await api({action:'result',consent:true,name:NM(),g:G(),cls:c?c.c:'',school:c?c.s:'',city:c?c.y:'',teacher:c?c.t:'',tables:X.ks.join(', '),ok:r.okc,n:r.N,cookies:r.ck,
       breakdown:breakText(),mistakes:mistText(),pe,pet:pe?S.vt[pe.toLowerCase()]:'',te,tet:te?c.et:''});
-    if(res.ok&&res.sent){X.sent=true;b.textContent='נשלח';msg('#x-smsg',`נשלח! התוצאות בדרך ${pe&&te?'להורים ולמורה':pe?'להורים':'למורה'}.`)}
+    if(res.ok&&res.sent){X.sent=true;b.textContent='נשלח';msg('#x-smsg',`נשלח! התוצאות בדרך ${pe&&te?'להורים ולמורה':pe?'להורים':'למורה'}. אם המייל לא מגיע תוך כמה דקות, כדאי לבדוק גם בתיקיית הספאם.`)}
     else if(res.ok){b.disabled=false;msg('#x-smsg','התוצאות נשמרו, אבל המייל לא יצא כי הגענו למגבלת השליחה היומית. אפשר לשלוח מאפליקציית המייל.')}
     else if(res.err==='bad token'&&pe){delete S.vt[pe.toLowerCase()];save();b.disabled=false;xSend()}
     else{b.disabled=false;msg('#x-smsg','השליחה לא הצליחה. אפשר לנסות שוב, או לשלוח מאפליקציית המייל.')}}
@@ -1135,17 +1135,17 @@ function intro(){const el=$('#intro'),cv=$('#i-cv');if(!el||!cv)return;
   const cookie=(x,y)=>SPR.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!=='.'){g.fillStyle=PAL[c];g.fillRect(x+1+i,y+1+j,1,1)}}));
   const gy=16,cell=(r,c)=>[O+c*(C+1),gy+r*(C+1)];
   const order=[];for(let d=0;d<19;d++)for(let r=0;r<10;r++){const c=d-r;if(c>=0&&c<10)order.push([r,c])}
-  let t0=performance.now();const DROP=380,GAP=28;let score=0,done=false,raf;
+  let t0=Infinity;const DROP=380,GAP=28;let score=0,done=false,raf;
   const DCX=67,DCY=82,FILL=order.length*GAP+DROP,D0=FILL+350,DD=520,E0=D0+DD+250,EG=16,EF=300;
   const eat=order.map(([r,c],k)=>{const[x,y]=cell(r,c);return{k,x,y,d:Math.hypot(x+5-DCX,y+5-DCY)}}).sort((a,b)=>a.d-b.d);
   const eatAt=new Array(order.length);eat.forEach((e,i)=>eatAt[e.k]=E0+i*EG);const EEND=E0+(order.length-1)*EG+EF,FIN=EEND+150;
   function frame(now){const el2=now-t0;g.fillStyle='#fff3f6';g.fillRect(0,0,135,149);
     score=0;const land=[];
-    order.forEach(([r,c],k)=>{const st=k*GAP,p=reduce?1:Math.min(1,Math.max(0,(el2-st)/DROP));land.push(p);if(p>=1)score+=(r+1)*(c+1)});
+    order.forEach(([r,c],k)=>{const st=k*GAP,p=reduce&&t0<Infinity?1:Math.min(1,Math.max(0,(el2-st)/DROP));land.push(p);if(p>=1)score+=(r+1)*(c+1)});
     txt('SCORE',2,3,'#b02a5b');txt(pad(score,5),24,3,'#4a2418');txt('HI',80,3,'#e2457a');txt(pad(Math.max(hs,score),5),90,3,'#4a2418');
     for(let r=0;r<10;r++)for(let c=0;c<10;c++){const[x,y]=cell(r,c);g.fillStyle=(r+c)%2?'#ffd1df':'#ffe3ec';g.fillRect(x,y,C,C);
       const n=String((r+1)*(c+1));txt(n,x+Math.round((C-n.length*4+1)/2),y+4,(r===0||c===0)?'#e2457a':'#f0a3bd')}
-    const T=reduce?FIN+2000:el2;
+    const T=reduce&&t0<Infinity?FIN+2000:el2;
     order.forEach(([r,c],k)=>{const p=land[k];if(p<=0)return;const[x,y]=cell(r,c);
       if(T>=eatAt[k])return;
       if(p<1){const e=1-Math.pow(1-p,3),yy=-12+(y+12)*e;cookie(x,Math.round(yy))}
@@ -1165,8 +1165,8 @@ function intro(){const el=$('#intro'),cv=$('#i-cv');if(!el||!cv)return;
   raf=requestAnimationFrame(frame);
   let closed=false,phase=0;
   const start=e=>{if(closed)return;if(e&&e.type==='keydown'&&['Shift','Control','Alt','Meta','Tab'].includes(e.key))return;
-    if(phase===0&&!S.mute&&MUS.ab){phase=1;if(e){e.preventDefault();e.stopPropagation()}
-      if(musicPlay()){t0=performance.now();done=false;$('.i-blink').textContent='◀ לחצו שוב כדי לשחק';return}}
+    if(phase===0){phase=1;if(e){e.preventDefault();e.stopPropagation()}
+      if(!S.mute)musicPlay();t0=performance.now();done=false;$('.i-blink').textContent='◀ לחצו שוב כדי לשחק';$('.i-en').textContent='PRESS START';return}
     closed=true;
     const a=MUS.src?null:audio();if(a){try{const t=a.currentTime;[523,659,784,1047,784,1047].forEach((f,i)=>{const o=a.createOscillator(),v=a.createGain(),s=t+i*.075;o.type='square';o.frequency.value=f;v.gain.setValueAtTime(.0001,s);v.gain.linearRampToValueAtTime(.06,s+.01);v.gain.exponentialRampToValueAtTime(.0001,s+.12);o.connect(v).connect(a.destination);o.start(s);o.stop(s+.13)})}catch(x){}}
     musicFade();el.classList.add('out');document.removeEventListener('keydown',start,true);
