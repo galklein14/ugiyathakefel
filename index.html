@@ -233,7 +233,8 @@ background:repeating-linear-gradient(90deg,#e2457a 0 7px,#c93266 7px 9px,#ee6b96
 .h-list svg{flex:none;margin-top:2px;color:var(--pink)}
 .h-list b{display:block;font-size:16px}
 .h-bar{height:5px;border-radius:9px;background:light-dark(#ffe3ec,#4a2a38);margin-top:16px;overflow:hidden}
-.h-bar i{display:block;height:100%;background:var(--pink);transform-origin:right;animation:hbar 20s linear forwards}
+.h-bar i{display:block;height:100%;background:var(--pink);transform-origin:right;animation:hbar 30s linear forwards}
+#pinfo.manual .h-bar{display:none}
 @keyframes hbar{to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.h-card{animation:none}}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:12px 0;line-height:1.5}
@@ -302,6 +303,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
 <header>
   <button class="home" data-go="home" aria-label="לתפריט הראשי"><h1>עוגיית הכפל</h1></button>
   <button class="icon" id="who" data-go="profile"></button>
+  <button class="icon" id="pinfo-btn" aria-haspopup="dialog">מידע להורים</button>
   <div class="jar" title="כל העוגיות שנאפו עד היום"><span class="ck" style="--s:24px;animation:none"></span><span id="jar">0</span></div>
   <div class="icon tm-pill" id="tm-pill" hidden role="timer" aria-label="זמן התרגול שנותר"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="tm-left">10:00</span></div>
   <button class="icon" id="mute">צליל</button>
@@ -736,7 +738,7 @@ function ok(){if(!cur||!cur.active()||(!inp&&!cur.empty))return;audio();cur.ok()
 
 /* ---------- gender & greeting ---------- */
 function applyG(){$$('[data-m]').forEach(el=>{if(el.dataset.f===undefined)el.dataset.f=el.textContent;el.textContent=G()==='m'?el.dataset.m:el.dataset.f});
-  const n=NM();$('#who').textContent=n?`${n} · החלפה`:'מי משחק?';$('#hello').textContent=n?`מה משחקים היום, ${n}?`:'מה משחקים היום?';
+  const n=NM();$('#who').textContent=n?'פרטי התלמיד':'מי משחק?';$('#hello').textContent=n?`מה משחקים היום, ${n}?`:'מה משחקים היום?';
   resetHint()}
 const resetHint=()=>{const r=$('#readout');r.className='readout hintx';r.textContent='מעבר עם העכבר או נגיעה במשבצת: השורה והטור יידלקו והתוצאה תופיע כאן'};
 
@@ -1198,9 +1200,10 @@ function musicFade(sec){const a=ac,s=MUS.src,g=MUS.g;if(!a||!s||!g)return;sec=se
 let helloT=0;
 function helloClose(){clearTimeout(helloT);const h=$('#pinfo');if(h.hidden)return;h.hidden=true;document.removeEventListener('keydown',helloKey,true)}
 function helloKey(e){if(e.key==='Escape'){e.preventDefault();helloClose()}}
-function hello(){if(S.helloSeen)return;S.helloSeen=Date.now();save();const h=$('#pinfo');h.hidden=false;
+function hello(manual){if(S.helloSeen&&!manual)return;if(!S.helloSeen){S.helloSeen=Date.now();save()}const h=$('#pinfo');h.hidden=false;h.classList.toggle('manual',!!manual);
   $('#hello-x').onclick=helloClose;h.onclick=e=>{if(e.target===h)helloClose()};document.addEventListener('keydown',helloKey,true);
-  helloT=setTimeout(helloClose,20000);setTimeout(()=>{try{$('#hello-x').focus()}catch(x){}},50)}
+  clearTimeout(helloT);if(!manual)helloT=setTimeout(helloClose,30000);setTimeout(()=>{try{$('#hello-x').focus()}catch(x){}},50)}
+$('#pinfo-btn').onclick=()=>hello(true);
 function intro(){const el=$('#intro'),cv=$('#i-cv');if(!el||!cv){hello();return}
   fetch('/music/intro.m4a').then(r=>r.ok?r.arrayBuffer():null).then(b=>{MUS.ab=b}).catch(()=>{});const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
   const C=12,O=2,hs=S.jar|0,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
