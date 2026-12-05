@@ -221,7 +221,7 @@ background:repeating-linear-gradient(90deg,#e2457a 0 7px,#c93266 7px 9px,#ee6b96
   background:linear-gradient(180deg,#ff8fb3 0 26%,#f2709c 26% 50%,#e2457a 50% 74%,#b02a5b 74%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(3px 3px 0 #fff) drop-shadow(3px 3px 0 #4a2418);animation:i-in .9s steps(9) both}
 @keyframes i-in{from{transform:translateY(-60vh)}}
-#i-cv{width:min(84vw,52vh,430px);height:auto;aspect-ratio:135/149;image-rendering:pixelated;image-rendering:crisp-edges;border:4px solid #e2457a;box-shadow:0 0 0 4px #4a2418,0 8px 30px #b02a5b55;background:#fff3f6}
+#i-cv{width:min(84vw,45vh,400px);height:auto;aspect-ratio:135/184;image-rendering:pixelated;image-rendering:crisp-edges;border:4px solid #e2457a;box-shadow:0 0 0 4px #4a2418,0 8px 30px #b02a5b55;background:#fff3f6}
 .i-start{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:#e2457a;font:800 clamp(20px,5vw,28px) Rubik,sans-serif;text-shadow:2px 2px 0 #fff,3px 3px 0 #4a2418}
 .i-start:focus-visible{outline:3px dashed #e2457a;outline-offset:6px}
 .i-en{font:700 clamp(13px,3.4vw,16px)/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.35em;color:#b02a5b;text-shadow:2px 2px 0 #fff}
@@ -527,8 +527,8 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
 <div id="intro" role="dialog" aria-label="עוגיית הכפל, מסך פתיחה" tabindex="-1">
   <div class="i-crt">
     <div class="i-logo" aria-hidden="true">עוגיית הכפל</div>
-    <canvas id="i-cv" width="135" height="149" aria-hidden="true"></canvas>
-    <button class="i-start" id="i-start"><span class="i-blink">◀ לחצו כדי להתחיל</span><span class="i-en" dir="ltr">INSERT COIN</span></button>
+    <canvas id="i-cv" width="135" height="184" aria-hidden="true"></canvas>
+    <button class="i-start" id="i-start"><span class="i-blink">◀ לחצו כדי להכניס מטבע</span><span class="i-en" dir="ltr">INSERT COIN</span></button>
     <div class="i-cr" dir="rtl">בס״ד · © 2026 גל קליין · <bdi dir="ltr">Kleinzmer</bdi></div>
   </div>
 </div>
@@ -1107,12 +1107,15 @@ const MUS={ab:null,src:null,g:null};
 function musicPlay(){const a=audio();if(!a||!MUS.ab)return false;
   const go=buf=>{try{const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=.0001;g.gain.exponentialRampToValueAtTime(.8,a.currentTime+.4);s.connect(g).connect(a.destination);s.start();MUS.src=s;MUS.g=g;s.onended=()=>{if(MUS.src===s)MUS.src=null}}catch(x){}};
   try{const p=a.decodeAudioData(MUS.ab.slice(0),go,()=>{});if(p&&p.then)p.catch(()=>{})}catch(x){return false}return true}
+function clink(){const a=S.mute?null:ac;if(!a)return;try{const t=a.currentTime;
+  [[2637,0,.13],[3951,0,.07],[2349,.085,.1],[3520,.085,.05],[1975,.2,.05]].forEach(([f,d,v])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(v,t+d+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d+.32);o.connect(g).connect(a.destination);o.start(t+d);o.stop(t+d+.35)})}catch(x){}}
 function musicFade(sec){const a=ac,s=MUS.src,g=MUS.g;if(!a||!s||!g)return;sec=sec||2.2;try{g.gain.cancelScheduledValues(a.currentTime);g.gain.setValueAtTime(g.gain.value,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+sec);s.stop(a.currentTime+sec+.05)}catch(x){}MUS.src=null}
 function intro(){const el=$('#intro'),cv=$('#i-cv');if(!el||!cv)return;
   fetch('/music/intro.m4a').then(r=>r.ok?r.arrayBuffer():null).then(b=>{MUS.ab=b}).catch(()=>{});const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
   const C=12,O=2,hs=S.jar|0,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const F={'0':'7555 7','1':'2622 7','2':'7174 7','3':'7171 7','4':'5571 1','5':'7471 7','6':'7475 7','7':'7111 1','8':'7575 7','9':'7571 7',
-    S:'7471 7',C:'7444 7',O:'7555 7',R:'7565 5',E:'7464 7',H:'5575 5',I:'7222 7','-':'0070 0',' ':'0000 0',Y:'5522 2',U:'5555 7',M:'5775 5','!':'2220 2'};
+    S:'7471 7',C:'7444 7',O:'7555 7',R:'7565 5',E:'7464 7',H:'5575 5',I:'7222 7','-':'0070 0',' ':'0000 0',Y:'5522 2',U:'5555 7',M:'5775 5','!':'2220 2',G:'7455 7',L:'4444 7',T:'7222 2',P:'7574 4',A:'2575 5'};
   const txt=(t,x,y,col)=>{g.fillStyle=col;[...t].forEach((ch,k)=>{const rows=(F[ch]||F[' ']).replace(' ','');[...rows].forEach((r,j)=>{const b=+r;for(let i=0;i<3;i++)if(b&(4>>i))g.fillRect(x+k*4+i,y+j,1,1)})})};
   const GL={Y:['10001','01010','00100','00100','00100'],U:['10001','10001','10001','10001','01110'],M:['10001','11011','10101','10001','10001'],'!':['1','1','1','0','1']};
   const big=(t,x,y,col,k)=>{g.fillStyle=col;let cx=x;[...t].forEach(ch=>{const gl=GL[ch];gl.forEach((r,j)=>[...r].forEach((b,i)=>{if(b==='1')g.fillRect(cx+i*k,y+j*k,k,k)}));cx+=(gl[0].length+1)*k})};
@@ -1141,7 +1144,33 @@ function intro(){const el=$('#intro'),cv=$('#i-cv');if(!el||!cv)return;
   const DCX=67,DCY=82,FILL=order.length*GAP+DROP,D0=FILL+350,DD=520,E0=D0+DD+250,EG=16,EF=300;
   const eat=order.map(([r,c],k)=>{const[x,y]=cell(r,c);return{k,x,y,d:Math.hypot(x+5-DCX,y+5-DCY)}}).sort((a,b)=>a.d-b.d);
   const eatAt=new Array(order.length);eat.forEach((e,i)=>eatAt[e.k]=E0+i*EG);const EEND=E0+(order.length-1)*EG+EF,FIN=EEND+150;
-  function frame(now){const el2=now-t0;g.fillStyle='#fff3f6';g.fillRect(0,0,135,149);
+  let insT=null,credT=null;const SLX=68,SLY=167;
+  const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+  /* a golden Hanukkah gelt with a small hanukkiah; rx<8 turns it edge-on */
+  const gelt=(cx,cy,rx)=>{cx=Math.round(cx);cy=Math.round(cy);const ry=8;
+    for(let y=-ry;y<=ry;y++)for(let x=-Math.ceil(rx);x<=rx;x++){const d=Math.hypot(x/(Math.max(rx,.5)+.45),y/(ry+.45));if(d>1)continue;
+      px(cx+x,cy+y,1,1,d>.86?'#9a6a06':d>.74?'#e3ab1e':(x<-1&&y<-2&&d<.6&&rx>5?'#fff3b0':'#ffcf3a'))}
+    if(rx>=7){const E='#94680a',F='#ffffff';
+      px(cx-2,cy+5,5,1,E);px(cx,cy+2,1,3,E);px(cx-5,cy+1,11,1,E);
+      [-5,-4,-3,-2,2,3,4,5].forEach(i=>{px(cx+i,cy-1,1,2,E);px(cx+i,cy-2,1,1,F)});px(cx,cy-2,1,3,E);px(cx,cy-3,1,1,F)}};
+  /* a pixel hand pinching the coin's right edge, coming from the right (pink sleeve) */
+  const hand=(ex,cy)=>{const x=Math.round(ex),y=Math.round(cy),O='#7a3d12',K='#f6c9a0',D='#dca27a';
+    px(x+12,y-8,10,17,O);px(x+13,y-7,9,15,'#e2457a');px(x+13,y+4,9,3,'#b02a5b');px(x+12,y-8,2,17,'#fff');
+    px(x+3,y-6,10,12,O);px(x+4,y-5,8,10,K);px(x+6,y,5,1,D);
+    px(x-2,y-6,7,4,O);px(x-1,y-5,6,2,K);
+    px(x-2,y+2,7,4,O);px(x-1,y+3,6,2,K)};
+  /* the coin box under the board */
+  const slotBox=now=>{px(29,151,77,31,'#2b0d1a');px(30,152,75,29,'#6b3420');px(30,152,75,1,'#8a4a2e');px(30,180,75,1,'#4a2418');
+    const on=credT!=null,lit=on?(now-credT<220?'#ffffff':'#ff8fb3'):(Math.floor(now/450)%2?'#ffd23f':'#d9a514');
+    px(SLX-4,SLY-11,9,23,lit);px(SLX-2,SLY-9,5,19,'#3a1a10');px(SLX-1,SLY-8,3,17,'#12060a');
+    txt('PLAY',42,SLY-2,on?'#ff8fb3':'#ffd23f');txt('1 GELT',77,SLY-2,on?'#ff8fb3':'#ffd23f');
+    if(insT==null)return;const t=now-insT;
+    if(t<1750){let cx=null,rx=8,ex;
+      if(t<850){const q=1-Math.pow(1-t/850,3);cx=160+(SLX+11-160)*q;ex=cx+rx-1}
+      else if(t<1200){const q=(t-850)/350;cx=SLX+11*(1-q);rx=Math.max(.6,8*(1-q*1.1));ex=cx+Math.max(rx,1)}
+      else{const q=Math.min(1,(t-1200)/550);ex=SLX+2+(160-SLX)*q*q}
+      hand(ex,SLY);if(cx!=null){gelt(cx,SLY,rx);px(Math.round(ex)-1,SLY-5,2,2,'#f6c9a0');px(Math.round(ex)-1,SLY+3,2,2,'#f6c9a0')}}};
+  function frame(now){const el2=now-t0;g.fillStyle='#fff3f6';g.fillRect(0,0,135,184);
     score=0;const land=[];
     order.forEach(([r,c],k)=>{const st=k*GAP,p=reduce&&t0<Infinity?1:Math.min(1,Math.max(0,(el2-st)/DROP));land.push(p);if(p>=1)score+=(r+1)*(c+1)});
     txt('SCORE',2,3,'#b02a5b');txt(pad(score,5),24,3,'#4a2418');txt('HI',80,3,'#e2457a');txt(pad(Math.max(hs,score),5),90,3,'#4a2418');
@@ -1162,13 +1191,18 @@ function intro(){const el=$('#intro'),cv=$('#i-cv');if(!el||!cv)return;
         tx=DCX-5,ty=cy+Rr*.4-5;cookie(Math.round(e.x+(tx-e.x)*qq),Math.round(e.y+(ty-e.y)*qq))});
       donut(DCX,cy,Rr,open,sq);
       if(T>=FIN){const blink=reduce||Math.floor((T-FIN)/260)%2===0;if(blink){g.fillStyle='#fff3f6';g.fillRect(DCX-33,15,66,21);big('YUM!',DCX-29,19,'#4a2418',3);big('YUM!',DCX-30,18,'#e2457a',3)}}}
+    slotBox(now);
     if(!done&&T>FIN+400){done=true}
     raf=requestAnimationFrame(frame)}
   raf=requestAnimationFrame(frame);
   let closed=false,phase=0;
   const start=e=>{if(closed)return;if(e&&e.type==='keydown'&&['Shift','Control','Alt','Meta','Tab'].includes(e.key))return;
+    if(phase===1){if(e){e.preventDefault();e.stopPropagation()}return}
     if(phase===0){phase=1;if(e){e.preventDefault();e.stopPropagation()}
-      if(!S.mute)musicPlay();t0=performance.now();done=false;$('.i-blink').textContent='◀ לחצו שוב כדי לשחק';$('.i-en').textContent='PRESS START';return}
+      audio();insT=performance.now()-(reduce?1800:0);
+      const credit=()=>{if(closed)return;phase=2;credT=performance.now();clink();if(!S.mute)musicPlay();t0=performance.now();done=false;
+        $('.i-blink').textContent='◀ לחצו שוב כדי לשחק';$('.i-en').textContent='PRESS START'};
+      reduce?credit():setTimeout(credit,1200);return}
     closed=true;
     const a=MUS.src?null:audio();if(a){try{const t=a.currentTime;[523,659,784,1047,784,1047].forEach((f,i)=>{const o=a.createOscillator(),v=a.createGain(),s=t+i*.075;o.type='square';o.frequency.value=f;v.gain.setValueAtTime(.0001,s);v.gain.linearRampToValueAtTime(.06,s+.01);v.gain.exponentialRampToValueAtTime(.0001,s+.12);o.connect(v).connect(a.destination);o.start(s);o.stop(s+.13)})}catch(x){}}
     musicFade();el.classList.add('out');document.removeEventListener('keydown',start,true);
