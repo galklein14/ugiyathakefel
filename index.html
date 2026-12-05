@@ -237,6 +237,12 @@ background:repeating-linear-gradient(90deg,#e2457a 0 7px,#c93266 7px 9px,#ee6b96
 #pinfo.manual .h-bar{display:none}
 @keyframes hbar{to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.h-card{animation:none}}
+@media(max-width:600px){
+  header{gap:8px 6px}
+  header .home{flex:0 0 100%;justify-content:flex-start}
+  header .icon,header .jar{flex:1 1 auto;justify-content:center;height:40px;padding:0 6px;gap:5px;font-size:clamp(12px,3.5vw,15px);white-space:nowrap;min-width:0}
+  header .jar .ck{--s:20px!important}
+}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:12px 0;line-height:1.5}
 .consent input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--pink)}
 .consent a,.field small a,footer a{color:var(--sky)}
