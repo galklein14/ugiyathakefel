@@ -227,6 +227,15 @@ background:repeating-linear-gradient(90deg,#e2457a 0 7px,#c93266 7px 9px,#ee6b96
 @keyframes i-bl{50%{opacity:0}}
 .i-cr{color:#8a5a4c;font:600 13px Rubik,sans-serif}
 @media (prefers-reduced-motion:reduce){.i-logo,.i-blink,#intro.out{animation:none}}
+.tm-card{margin-bottom:14px}
+.tm-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.tm-b{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 26px/1 Rubik,sans-serif;cursor:pointer}
+#tm-min{font:800 22px Rubik,sans-serif;min-width:92px;text-align:center}
+.tm-big{font:600 19px Rubik,sans-serif}.tm-big b{font-size:26px;font-weight:800}
+.tm-pill{font-variant-numeric:tabular-nums;font-weight:800}
+.tm-pill.low{background:#ffd23f;color:#4a2418;animation:tmb 1s steps(2) infinite}
+@keyframes tmb{50%{background:#fff3c4}}
+@media (prefers-reduced-motion:reduce){.tm-pill.low{animation:none}}
 footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .linkbtn{background:none;border:0;color:var(--sky);font:600 15px Rubik,sans-serif;cursor:pointer;min-height:44px;padding:0 8px;text-decoration:underline}
 .bgrid{--cs:clamp(36px,calc((100vw - 150px)/7),54px);display:grid;gap:5px;direction:ltr;justify-content:center;margin:16px auto 8px}
@@ -257,6 +266,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
   <button class="home" data-go="home" aria-label="לתפריט הראשי"><h1>עוגיית הכפל</h1></button>
   <button class="icon" id="who" data-go="profile"></button>
   <div class="jar" title="כל העוגיות שנאפו עד היום"><span class="ck" style="--s:24px;animation:none"></span><span id="jar">0</span></div>
+  <div class="icon tm-pill" id="tm-pill" hidden role="timer" aria-label="זמן התרגול שנותר"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="tm-left">10:00</span></div>
   <button class="icon" id="mute">צליל</button>
 </header>
 
@@ -302,7 +312,16 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
     <button class="mode" data-go="champ"><svg viewBox="0 0 72 56"><path d="M22 8h28v10a14 14 0 0 1-28 0z" fill="#f0b429"/><path d="M22 12h-8a8 8 0 0 0 9 10M50 12h8a8 8 0 0 1-9 10" stroke="#f0b429" stroke-width="3" fill="none"/><rect x="32" y="30" width="8" height="10" fill="#f0b429"/><rect x="24" y="40" width="24" height="8" rx="3" fill="#c98a12"/></svg><h3 data-m="אלוף הכפל">אלופת הכפל</h3><p>תרגול בעל פה: רואים תרגיל ומקלידים את התשובה מהר.</p></button>
     <button class="mode test" data-go="test"><svg viewBox="0 0 72 56"><circle cx="24" cy="32" r="13" fill="#e0a052"/><circle cx="48" cy="32" r="13" fill="#e0a052"/><circle cx="36" cy="22" r="13" fill="#eab06a"/><path d="M14 40q22 14 44 0" stroke="#e2457a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M36 44l-7 9M36 44l7 9" stroke="#e2457a" stroke-width="4" stroke-linecap="round"/></svg><h3>עוגיות בצרורות</h3><p>מבחן: 30 שניות לכל שאלה, בלי לוח הכפל, ובסוף שולחים את התוצאות.</p></button>
   </div>
-  <div class="card">
+  <div class="card tm-card">
+    <h3>שעון עצר לתרגול</h3>
+    <p class="note">כמה זמן מתרגלים היום? השעון רץ רק כשהמשחק פתוח, ודקה לפני הסוף הוא שואל אם לסיים.</p>
+    <div class="tm-row" id="tm-set">
+      <button class="tm-b" id="tm-plus" aria-label="עוד דקה">+</button><output id="tm-min" aria-live="polite">10 דקות</output><button class="tm-b" id="tm-minus" aria-label="דקה פחות">−</button>
+      <button class="btn main" id="tm-go">הפעלת השעון</button>
+    </div>
+    <div class="tm-row" id="tm-run" hidden><span class="tm-big">נותרו <b id="tm-left2" dir="ltr">10:00</b></span><button class="btn" id="tm-stop">עצירת השעון</button></div>
+  </div>
+  <div class="card" style="margin-top:14px">
     <h3>אילו לוחות לתרגל?</h3>
     <div class="chips" id="chips"></div>
     <p class="note">אפשר להתחיל מהלוחות הקלים (2, 5, 10) ולהוסיף בהדרגה. הבחירה חלה על המשחקים בלי בחירת לוחות משלהם.</p>
@@ -630,9 +649,10 @@ function chipRow(el,items,isOn,click){el.innerHTML=items.map(([v,l])=>`<button d
 function multiTables(el,obj,after){chipRow(el,[[0,'כל הלוחות'],...ALL.map(i=>[i,String(i)])],v=>v?obj.ks.includes(v):obj.ks.length===10,
   v=>{const k=obj.ks;obj.ks=v===0?(k.length===10?[]:[...ALL]):k.includes(v)?k.filter(x=>x!==v):[...k,v].sort((x,y)=>x-y);save();after()});after()}
 const BHINT=(k,n)=>`עם ${k} תשובות נכונות ומעלה מתוך ${n} נפתחת שאלת בונוס עם עוגיית מזל.`;
-function endShow(t,p,n,again,mode,extra){const ex=$('#e-x');ex.innerHTML='';(extra||[]).forEach(x=>{const d=document.createElement('p');d.textContent=x;ex.appendChild(d)});ex.hidden=!(extra&&extra.length);$('#e-bonus').hidden=!mode;$('#e-bonus').onclick=()=>{$('#end').classList.remove('show');bonusStart(mode)};$('#e-t').textContent=t;$('#e-p').textContent=p;$('#e-box').innerHTML='';jarFlush();$('#end').classList.toggle('wait',$('#jarfx').classList.contains('show'));$('#e-again').onclick=()=>{$('#end').classList.remove('show');again()};$('#end').classList.add('show');(mode?$('#e-bonus'):$('#e-again')).focus()}
+function endShow(t,p,n,again,mode,extra){const ex=$('#e-x');ex.innerHTML='';(extra||[]).forEach(x=>{const d=document.createElement('p');d.textContent=x;ex.appendChild(d)});ex.hidden=!(extra&&extra.length);$('#e-bonus').hidden=!mode;$('#e-bonus').onclick=()=>{$('#end').classList.remove('show');bonusStart(mode)};$('#e-t').textContent=t;$('#e-p').textContent=p;$('#e-box').innerHTML='';jarFlush();$('#end').classList.toggle('wait',$('#jarfx').classList.contains('show'));$('#e-again').onclick=()=>{$('#end').classList.remove('show');again()};$('#e-again').hidden=false;if(TM.on&&TM.last){const d=document.createElement('p');d.textContent=`זה היה התרגיל האחרון להיום. כל הכבוד, ${NM()}!`;ex.appendChild(d);ex.hidden=false;$('#e-again').hidden=true;$('#e-bonus').hidden=true;tmStop()}$('#end').classList.add('show');(mode?$('#e-bonus'):$('#e-again')).focus()}
 function pop(t,p){$('#pop-t').textContent=t;$('#pop-p').textContent=p;$('#pop').classList.add('show');$('#pop-ok').focus()}
-$('#pop-ok').onclick=()=>$('#pop').classList.remove('show');
+let popAfter=null;
+$('#pop-ok').onclick=()=>{$('#pop').classList.remove('show');if(popAfter){const f=popAfter;popAfter=null;f()}};
 async function copyText(t,btn){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}const o=btn.textContent;btn.textContent=ok?'הועתק!':'לא הצלחתי להעתיק, אפשר לסמן ולהעתיק ידנית';setTimeout(()=>btn.textContent=o,2200)}
 
 function key(d){if(!cur||!cur.active())return;if(inp.length<3){inp+=d;cur.draw()}}
@@ -882,7 +902,7 @@ function xEq(){$('#x-eq').innerHTML=eqHtml(X.q,slot(''))}
 function xRecord(v){if(X.st!=='ask')return;stopTick();X.st='wait';const q=X.q,good=v===q.ans;X.ans.push({q,v,good});if(good)record(q.a,q.b,true);
   msg('#x-msg',v===null?'הזמן נגמר':'נקלט');padOn('#s-test',false);tone([v===null?330:600],.12,.08);
   later(()=>{X.i++;X.i>=X.list.length?xEnd():xNew()},v===null?900:400)}
-function xEnd(){X.active=false;cur=null;document.body.classList.remove('locked');$('#x-back').hidden=false;
+function xEnd(){if(TM.on&&TM.last){tmStop();setTimeout(()=>pop(`כל הכבוד, ${NM()}!`,'זה היה התרגיל האחרון להיום.'),900)}X.active=false;cur=null;document.body.classList.remove('locked');$('#x-back').hidden=false;
   const N=X.ans.length,okc=X.ans.filter(a=>a.good).length,ck=xCookies(X.ks.length,okc,N),pct=Math.round(okc/N*100),n=NM();
   S.jar+=ck;S.hist.unshift({d:Date.now(),ks:X.ks,N,ok:okc,ck});S.hist=S.hist.slice(0,40);save();chime();jarFlush();
   X.res={N,okc,ck,pct,d:new Date()};$('#x-bonus').hidden=pct<70;$('#x-bnote').hidden=pct>=70;
@@ -1052,8 +1072,42 @@ function readMove(){const h=location.hash.replace(/^#/,'');if(!/^mv[a-z2-7]{8,}$
   if(!S.profile&&!S.jar&&!Object.keys(S.m).length){apply();return true}
   box('להעביר לכאן את ההתקדמות?',`נמצאה התקדמות${p?' של '+p.name:''}: ${jj} עוגיות בצנצנת. היא תתווסף למה שכבר יש במכשיר הזה.`,'להעביר','לא עכשיו',apply);return true}
 
+/* ---------- practice stopwatch ---------- */
+const TM={on:false,left:0,last:false,asked:false,jar0:0};
+if(!(S.tmMin>=3&&S.tmMin<=15))S.tmMin=10;
+const tmFmt=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+function tmUI(){$('#tm-min').textContent=S.tmMin+' דקות';$('#tm-set').hidden=TM.on;$('#tm-run').hidden=!TM.on;$('#tm-pill').hidden=!TM.on;
+  $('#tm-left').textContent=$('#tm-left2').textContent=tmFmt(Math.max(0,TM.left));$('#tm-pill').classList.toggle('low',TM.on&&TM.left<=60)}
+function screenNow(){const v=$$('.screen').find(x=>!x.hidden);return v?v.id.slice(2):''}
+function inPlay(){const n=screenNow();if($('#end').classList.contains('show'))return false;
+  if(n==='test')return X.active;if(n==='duel')return D.active;if(n==='champ')return $('#c-setup').hidden;
+  return['practice','ant','match','bonus'].includes(n)}
+function tmStop(){TM.on=false;TM.last=false;tmUI()}
+function tmSummary(){const n=Math.max(0,S.jar-TM.jar0);return n?`היום ${T('אפית','אפית')} ${n} עוגיות לצנצנת.`:'נתראה בתרגול הבא!'}
+function tmEnd(){const name=NM(),txt=tmSummary(),wasPlaying=inPlay();tmStop();
+  if(wasPlaying){pauseT();popAfter=()=>go('home')}
+  pop(`זמן האכילה נגמר${name?', '+name:''} - כל הכבוד!`,txt);chime()}
+function tmAsk(){const name=NM();
+  box(`${name?name+', ':''}נותרה דקה אחת`,`${T('תרצי','תרצה')} לסיים עכשיו, או תרגיל אחרון ודי?`,'תרגיל אחרון ודי','לסיים עכשיו',
+    ()=>{TM.last=true;tmUI()},()=>{const t=tmSummary();tmStop();pop(`כל הכבוד${name?', '+name:''}!`,t)})}
+$('#tm-plus').onclick=()=>{S.tmMin=Math.min(15,S.tmMin+1);save();tmUI()};
+$('#tm-minus').onclick=()=>{S.tmMin=Math.max(3,S.tmMin-1);save();tmUI()};
+$('#tm-go').onclick=()=>{TM.on=true;TM.left=S.tmMin*60;TM.last=false;TM.asked=false;TM.jar0=S.jar;tmUI();audio();tone([660,880],.12,.08,'sine')};
+$('#tm-stop').onclick=()=>tmStop();
+setInterval(()=>{if(!TM.on||document.hidden||$('#ask').classList.contains('show')||$('#pop').classList.contains('show'))return;
+  TM.left--;tmUI();
+  if(TM.left<=0)tmEnd();
+  else if(TM.left<=60&&!TM.asked&&!TM.last&&!inPlay()){TM.asked=true;tmAsk()}},1000);
+tmUI();
+
 /* ---------- 90s arcade intro ---------- */
-function intro(){const el=$('#intro'),cv=$('#i-cv');if(!el||!cv)return;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+const MUS={ab:null,src:null,g:null};
+function musicPlay(){const a=audio();if(!a||!MUS.ab)return false;
+  const go=buf=>{try{const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=.0001;g.gain.exponentialRampToValueAtTime(.8,a.currentTime+.4);s.connect(g).connect(a.destination);s.start();MUS.src=s;MUS.g=g;s.onended=()=>{if(MUS.src===s)MUS.src=null}}catch(x){}};
+  try{const p=a.decodeAudioData(MUS.ab.slice(0),go,()=>{});if(p&&p.then)p.catch(()=>{})}catch(x){return false}return true}
+function musicFade(sec){const a=ac,s=MUS.src,g=MUS.g;if(!a||!s||!g)return;sec=sec||2.2;try{g.gain.cancelScheduledValues(a.currentTime);g.gain.setValueAtTime(g.gain.value,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+sec);s.stop(a.currentTime+sec+.05)}catch(x){}MUS.src=null}
+function intro(){const el=$('#intro'),cv=$('#i-cv');if(!el||!cv)return;
+  fetch('/music/intro.m4a').then(r=>r.ok?r.arrayBuffer():null).then(b=>{MUS.ab=b}).catch(()=>{});const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
   const C=12,O=2,hs=S.jar|0,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const F={'0':'7555 7','1':'2622 7','2':'7174 7','3':'7171 7','4':'5571 1','5':'7471 7','6':'7475 7','7':'7111 1','8':'7575 7','9':'7571 7',
     S:'7471 7',C:'7444 7',O:'7555 7',R:'7565 5',E:'7464 7',H:'5575 5',I:'7222 7','-':'0070 0',' ':'0000 0',Y:'5522 2',U:'5555 7',M:'5775 5','!':'2220 2'};
@@ -1081,7 +1135,7 @@ function intro(){const el=$('#intro'),cv=$('#i-cv');if(!el||!cv)return;const g=c
   const cookie=(x,y)=>SPR.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!=='.'){g.fillStyle=PAL[c];g.fillRect(x+1+i,y+1+j,1,1)}}));
   const gy=16,cell=(r,c)=>[O+c*(C+1),gy+r*(C+1)];
   const order=[];for(let d=0;d<19;d++)for(let r=0;r<10;r++){const c=d-r;if(c>=0&&c<10)order.push([r,c])}
-  const t0=performance.now(),DROP=380,GAP=28;let score=0,done=false,raf;
+  let t0=performance.now();const DROP=380,GAP=28;let score=0,done=false,raf;
   const DCX=67,DCY=82,FILL=order.length*GAP+DROP,D0=FILL+350,DD=520,E0=D0+DD+250,EG=16,EF=300;
   const eat=order.map(([r,c],k)=>{const[x,y]=cell(r,c);return{k,x,y,d:Math.hypot(x+5-DCX,y+5-DCY)}}).sort((a,b)=>a.d-b.d);
   const eatAt=new Array(order.length);eat.forEach((e,i)=>eatAt[e.k]=E0+i*EG);const EEND=E0+(order.length-1)*EG+EF,FIN=EEND+150;
@@ -1109,9 +1163,13 @@ function intro(){const el=$('#intro'),cv=$('#i-cv');if(!el||!cv)return;const g=c
     if(!done&&T>FIN+400){done=true}
     raf=requestAnimationFrame(frame)}
   raf=requestAnimationFrame(frame);
-  let closed=false;const start=e=>{if(closed)return;if(e&&e.type==='keydown'&&['Shift','Control','Alt','Meta','Tab'].includes(e.key))return;closed=true;
-    const a=audio();if(a){try{const t=a.currentTime;[523,659,784,1047,784,1047].forEach((f,i)=>{const o=a.createOscillator(),v=a.createGain(),s=t+i*.075;o.type='square';o.frequency.value=f;v.gain.setValueAtTime(.0001,s);v.gain.linearRampToValueAtTime(.06,s+.01);v.gain.exponentialRampToValueAtTime(.0001,s+.12);o.connect(v).connect(a.destination);o.start(s);o.stop(s+.13)})}catch(x){}}
-    el.classList.add('out');document.removeEventListener('keydown',start,true);
+  let closed=false,phase=0;
+  const start=e=>{if(closed)return;if(e&&e.type==='keydown'&&['Shift','Control','Alt','Meta','Tab'].includes(e.key))return;
+    if(phase===0&&!S.mute&&MUS.ab){phase=1;if(e){e.preventDefault();e.stopPropagation()}
+      if(musicPlay()){t0=performance.now();done=false;$('.i-blink').textContent='◀ לחצו שוב כדי לשחק';return}}
+    closed=true;
+    const a=MUS.src?null:audio();if(a){try{const t=a.currentTime;[523,659,784,1047,784,1047].forEach((f,i)=>{const o=a.createOscillator(),v=a.createGain(),s=t+i*.075;o.type='square';o.frequency.value=f;v.gain.setValueAtTime(.0001,s);v.gain.linearRampToValueAtTime(.06,s+.01);v.gain.exponentialRampToValueAtTime(.0001,s+.12);o.connect(v).connect(a.destination);o.start(s);o.stop(s+.13)})}catch(x){}}
+    musicFade();el.classList.add('out');document.removeEventListener('keydown',start,true);
     setTimeout(()=>{cancelAnimationFrame(raf);el.remove();const f=$('#ask.show #ask-stay')||$('#pr-name:not([hidden])');if(f&&!X.active)try{f.focus()}catch(x){}},reduce?0:460);
     if(e){e.preventDefault();e.stopPropagation()}};
   el.addEventListener('click',start);document.addEventListener('keydown',start,true);el.focus()}
@@ -1136,7 +1194,7 @@ document.addEventListener('keydown',e=>{if($('#ask').classList.contains('show'))
     else if(!e.target.closest('button,a')&&cur.enter){cur.enter();e.preventDefault()}}
   else if(e.key==='Escape')$('#curtain').classList.remove('open')});
 $('#snd-wrong').onclick=()=>oops(true);
-$('#mute').onclick=()=>{S.mute=!S.mute;save();$('#mute').textContent=S.mute?'שקט':'צליל'};
+$('#mute').onclick=()=>{S.mute=!S.mute;if(S.mute)musicFade(.4);save();$('#mute').textContent=S.mute?'שקט':'צליל'};
 $('#mute').textContent=S.mute?'שקט':'צליל';
 window.addEventListener('hashchange',()=>{if(readHash())go('profile');else readMove()});
 const fresh=readHash();

@@ -1,9 +1,9 @@
 // עוגיית הכפל – עבודה בלי אינטרנט
-const CACHE = 'kefel-v1';
+const CACHE = 'kefel-v2';
 const CORE = ['/', '/index.html', '/privacy.html', '/manifest.webmanifest', '/favicon.png',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png',
   '/fonts/rubik-hebrew-400-normal.woff2', '/fonts/rubik-hebrew-600-normal.woff2', '/fonts/rubik-hebrew-800-normal.woff2',
-  '/fonts/rubik-latin-400-normal.woff2', '/fonts/rubik-latin-600-normal.woff2', '/fonts/rubik-latin-800-normal.woff2'];
+  '/fonts/rubik-latin-400-normal.woff2', '/fonts/rubik-latin-600-normal.woff2', '/fonts/rubik-latin-800-normal.woff2', '/music/intro.m4a'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
