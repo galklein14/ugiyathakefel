@@ -563,7 +563,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const KEY='kefel-bakery-v1',ROUND=10,APP_URL='https://ugiyathakefel.com/',API_URL='',ALL=[1,2,3,4,5,6,7,8,9,10];
+const KEY='kefel-bakery-v1',ROUND=10,APP_URL='https://ugiyathakefel.com/',API_URL='https://script.google.com/macros/s/AKfycbzYytebNm5sSnQLWxv8Jr5EV1qobzKlxTizAsu6cjd4REeSa7YGq_9iDPsSPHwGEOW9fQ/exec',ALL=[1,2,3,4,5,6,7,8,9,10];
 let S={m:{},jar:0,tables:[2,3,4,5,6,7,8,9,10],mute:false,antT:20,duel:{n:['',''],t:20,r:5,k:0,seq:true},champ:{ks:null,seq:true},test:{ks:null},profile:null,cls:null,hist:[],tdraft:null};
 try{const t=JSON.parse(localStorage.getItem(KEY));if(t&&typeof t==='object')S=Object.assign(S,t)}catch(e){}
 if(Array.isArray(S.duel.t))S.duel.t=S.duel.t[0]||20;if(S.duel.seq===undefined)S.duel.seq=true;if(!Array.isArray(S.duel.ks))S.duel.ks=S.duel.k?[S.duel.k]:[...S.tables];
