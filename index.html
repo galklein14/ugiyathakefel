@@ -201,6 +201,26 @@ background:repeating-linear-gradient(90deg,#e2457a 0 7px,#c93266 7px 9px,#ee6b96
 @media(prefers-reduced-motion:reduce){.jc .fall{animation:none}}
 .spamnote{display:flex;gap:8px;align-items:flex-start;margin:8px 0 2px;padding:8px 12px;border-radius:12px;background:light-dark(#fff4d6,#3b2f12);color:light-dark(#6b4a10,#f3dc9c);font:400 14px/1.45 Rubik,sans-serif;border-inline-start:3px solid #f2b705;text-align:start}
 .spamnote svg{flex:none;margin-top:1px}
+.e-q{text-align:center;font:600 18px Rubik,sans-serif;margin:14px 0 4px}
+.xi summary{font:800 18px Rubik,sans-serif;cursor:pointer;margin:6px 0}
+.xi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 14px}
+.xi-card{background:light-dark(#fff3f6,#3a2230);border-radius:16px;padding:12px 14px}
+.xi-card h4{margin:0 0 8px;font:800 16px Rubik,sans-serif;color:var(--pink)}
+.xi-card p{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--soft)}
+.xi-wide{grid-column:1/-1}
+.xi-q{display:flex;gap:6px;flex-wrap:wrap}
+.xi-q span{flex:1;min-width:58px;background:var(--card);border-radius:12px;padding:6px 4px;text-align:center;font-size:12px;color:var(--soft)}
+.xi-q b{display:block;font:800 22px Rubik,sans-serif;color:var(--ink)}
+.xi-eq{display:flex;align-items:center;gap:8px;font:800 22px Rubik,sans-serif}
+.xi-eq small{font:400 13px Rubik,sans-serif;color:var(--soft)}
+.xi-ok{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#3aa76d;color:#fff;font-size:18px}
+.ck.half{clip-path:inset(0 0 0 50%)}
+.xi-bars{display:grid;gap:5px;margin-top:6px}
+.xi-bar{display:grid;grid-template-columns:76px 1fr 34px;align-items:center;gap:8px;font-size:13px}
+.xi-tr{height:12px;border-radius:99px;background:var(--card);overflow:hidden}
+.xi-tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e2457a,#f2a03d)}
+.xi-bar b{font:800 15px Rubik,sans-serif;text-align:end}
+@media(max-width:520px){.xi-grid{grid-template-columns:1fr}}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:12px 0;line-height:1.5}
 .consent input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--pink)}
 .consent a,.field small a,footer a{color:var(--sky)}
@@ -292,6 +312,14 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
   <label class="field">השם שלי<input type="text" id="pr-name" maxlength="24" autocomplete="off"></label>
   <div class="field">איך לפנות אליי?<div class="chips" id="pr-g"></div></div>
   <label class="field">המייל של ההורים <small>לא חובה. אליו יישלחו תוצאות המבחנים, רק כשתבחרו לשלוח. <a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></small><input type="email" id="pr-pe" maxlength="80" autocomplete="email" inputmode="email"><span class="spamnote"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>המיילים מגיעים מ-<bdi dir="ltr">ugiyat.hakefel@gmail.com</bdi>. לא מוצאים? כדאי להציץ גם בתיקיית הספאם.</span></span></label>
+  <div id="pr-auto" class="sendbox" hidden>
+    <h3>להורים: תוצאות המבחנים במייל</h3>
+    <p class="note">מגדירים פעם אחת, ומאותו רגע התוצאות של כל מבחן נשלחות אוטומטית, בלי שהילד.ה צריכ.ה לעשות כלום.</p>
+    <label class="consent"><input type="checkbox" id="pr-consent"><span>אני ההורה, ואני מאשר/ת שתוצאות המבחנים יישלחו במייל (אליי, ולמורה אם נכנסו מקישור של כיתה) ויישמרו אצל מפעיל המשחק לצורך מעקב למידה, כמפורט ב<a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a>.</span></label>
+    <button class="btn" id="pr-vbtn">אימות המייל, פעם אחת</button>
+    <div id="pr-verify" class="sendbox" hidden></div>
+    <div id="pr-vst" class="msg" aria-live="polite"></div>
+  </div>
   <div id="pr-err" class="msg"></div>
   <button class="btn main big" id="pr-save">יאללה, מתחילים</button>
   <div id="pr-histbox" hidden><h3 style="margin-top:22px">המבחנים שלי</h3><table class="hist"><thead><tr><th>תאריך</th><th>לוחות</th><th>נכונות</th><th>עוגיות</th></tr></thead><tbody id="pr-hist"></tbody></table></div>
@@ -450,6 +478,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
   <div id="c-setup">
     <p class="story">תרגול בעל פה: רואים תרגיל, מקלידים את התשובה ולוחצים Enter. כמה שיותר מהר!</p>
     <div class="field">אילו לוחות משתתפים?<div class="chips" id="c-k"></div><p class="note" id="c-cnt"></p></div>
+    <div class="field">כמה תרגילים?<div class="chips" id="c-n"></div></div>
     <div class="field">סדר התרגילים<div class="chips" id="c-o"></div><p class="note">"לפי הסדר": לוח אחרי לוח, מ-1 עד 10. "מעורבב": כל התרגילים של הלוחות הנבחרים מעורבבים יחד.</p></div>
     <button class="btn main big" id="c-go">מתחילים</button>
   </div>
@@ -468,7 +497,20 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
   <div id="x-setup">
     <p class="story">מבחן! לכל שאלה יש 30 שניות. בזמן המבחן לוח הכפל נעול, ובסוף אפשר לשלוח את התוצאות במייל.</p>
     <div class="field">על אילו לוחות המבחן?<div class="chips" id="x-k"></div><p class="note" id="x-info"></p></div>
-    <details><summary>כמה עוגיות אפשר לקבל?</summary><p class="note">לוח אחד: 10 שאלות. כל לוח נוסף מוסיף שאלות, עד 30 שאלות על כל 10 הלוחות. במבחן על 1 עד 9 לוחות כל תשובה נכונה שווה 1.5 עוגיות (מעגלים למעלה). במבחן על כל 10 הלוחות כל תשובה נכונה שווה 2 עוגיות, ויש בונוס: בלי טעויות 100 עוגיות, טעות אחת 90, שתיים 85, שלוש 75, ארבע 65, חמש 60.</p></details>
+    <details class="xi" open><summary>כמה עוגיות אפשר לקבל?</summary>
+      <div class="xi-grid">
+        <div class="xi-card"><h4>כמה שאלות?</h4>
+          <div class="xi-q"><span><b>10</b>לוח אחד</span><span><b>14</b>2 לוחות</span><span><b>20</b>5 לוחות</span><span><b>30</b>כל 10 הלוחות</span></div>
+          <p>כל לוח נוסף מוסיף 2 שאלות. לכל שאלה 30 שניות.</p></div>
+        <div class="xi-card"><h4>מבחן על 1 עד 9 לוחות</h4>
+          <div class="xi-eq"><span class="xi-ok">✓</span><span>=</span><span class="ck" style="--s:20px;animation:none"></span><span class="ck half" style="--s:20px;animation:none"></span></div>
+          <p>כל תשובה נכונה שווה עוגייה וחצי (מעגלים למעלה).<br>למשל: 10 תשובות נכונות = 15 עוגיות.</p></div>
+        <div class="xi-card xi-wide"><h4>אתגר הענק: כל 10 הלוחות</h4>
+          <div class="xi-eq"><span class="xi-ok">✓</span><span>=</span><span class="ck" style="--s:20px;animation:none"></span><span class="ck" style="--s:20px;animation:none"></span><small>כל תשובה נכונה</small></div>
+          <p>ויש פרס מיוחד לפי מספר הטעויות:</p>
+          <div class="xi-bars"><div class="xi-bar"><span class="xi-k">בלי טעויות</span><span class="xi-tr"><i style="width:100%"></i></span><b>100</b></div><div class="xi-bar"><span class="xi-k">טעות אחת</span><span class="xi-tr"><i style="width:90%"></i></span><b>90</b></div><div class="xi-bar"><span class="xi-k">2 טעויות</span><span class="xi-tr"><i style="width:85%"></i></span><b>85</b></div><div class="xi-bar"><span class="xi-k">3 טעויות</span><span class="xi-tr"><i style="width:75%"></i></span><b>75</b></div><div class="xi-bar"><span class="xi-k">4 טעויות</span><span class="xi-tr"><i style="width:65%"></i></span><b>65</b></div><div class="xi-bar"><span class="xi-k">5 טעויות</span><span class="xi-tr"><i style="width:60%"></i></span><b>60</b></div></div>
+          <p>מ-6 טעויות ומעלה: 2 עוגיות לכל תשובה נכונה.</p></div>
+      </div></details>
     <button class="btn main big" id="x-go">מתחילים את המבחן</button>
   </div>
   <div id="x-play" hidden>
@@ -489,18 +531,20 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
     <div id="x-mistbox"><h3 style="margin-top:14px">תרגילים לחזור עליהם</h3><ul class="mist" id="x-mist"></ul></div>
     <div class="sendbox">
       <h3>שליחת התוצאות במייל</h3>
+      <div id="x-smsg" class="msg" aria-live="polite"></div>
+      <p class="note" id="x-howto" hidden>רוצים שהתוצאות יגיעו במייל? הורה יכול להגדיר את זה פעם אחת בעמוד "מי משחק?", בחלק "להורים: תוצאות המבחנים במייל". מאותו רגע זה קורה לבד.</p>
+      <details id="x-manual"><summary>שליחה ידנית (עם הורה)</summary>
       <label class="field">המייל של ההורים<input type="email" id="x-pe" maxlength="80" inputmode="email"></label>
       <p class="note" id="x-teacher" hidden></p>
-      <label class="consent"><input type="checkbox" id="x-consent"><span>אני ההורה (או המורה), ואני מאשר/ת לשלוח את תוצאות המבחן במייל ולשמור אותן אצל מפעיל המשחק לצורך מעקב למידה, כמפורט ב<a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a>.</span></label>
-      <div id="x-verify" class="sendbox" hidden></div>
-      <div class="actions"><button class="btn main" id="x-send">שליחת התוצאות</button><a class="btn" id="x-mail">שליחה מאפליקציית המייל</a><button class="btn" id="x-copy">העתקת הסיכום</button></div>
-      <div id="x-smsg" class="msg" aria-live="polite"></div>
+      <div class="actions"><a class="btn main" id="x-mail">שליחה מאפליקציית המייל</a><button class="btn" id="x-copy">העתקת הסיכום</button></div>
       <p class="note" id="x-mnote">"שליחה מאפליקציית המייל" פותח מייל מוכן אצלכם, והוא יוצא רק כשלוחצים "שליחה". אם לא נפתח מייל, אפשר להעתיק את הסיכום ולהדביק אותו.</p>
       <details><summary>הצגת נוסח המייל</summary><pre class="mailtxt" id="x-txt"></pre></details>
+      </details>
     </div>
     <button class="btn main big" id="x-bonus" style="margin:18px auto 0">לשאלת הבונוס: עוגיית מזל</button>
     <p class="note" id="x-bnote" hidden style="text-align:center;margin-top:16px">עם 70% תשובות נכונות ומעלה נפתחת בסוף המבחן שאלת בונוס עם עוגיית מזל.</p>
-    <div class="actions"><button class="btn" id="x-again">מבחן נוסף</button><button class="btn" data-go="home">לתפריט</button></div>
+    <p id="x-q" class="e-q" hidden>רוצה לנסות שוב, או להחליף משחק?</p>
+    <div class="actions"><button class="btn" id="x-again">לנסות שוב</button><button class="btn" data-go="home" id="x-home">לתפריט</button></div>
   </div>
 </section>
 <section id="s-bonus" class="screen card" hidden>
@@ -520,7 +564,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
     </svg>
     <div class="slip" id="b-slip" aria-live="polite"></div>
   </div>
-  <div class="actions" id="b-after" hidden><button class="btn main" id="b-back">חזרה למשחק</button><button class="btn" data-go="home">לתפריט</button></div>
+  <div class="actions" id="b-after" hidden><button class="btn main" id="b-back">לבחירת המשחק הבא</button></div>
 </section>
 </main>
 
@@ -542,7 +586,8 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
 <div id="end" class="over"><div class="card">
   <h2 id="e-t"></h2><p id="e-p"></p><div class="prizes" id="e-x" hidden></div><div class="box" id="e-box"></div>
   <button class="btn main big" id="e-bonus" hidden style="margin:0 auto 6px">לשאלת הבונוס: עוגיית מזל</button>
-  <div class="actions"><button class="btn" id="e-again">עוד סיבוב</button><button class="btn" data-go="home">לתפריט</button></div>
+  <p id="e-q" class="e-q" hidden></p>
+  <div class="actions"><button class="btn" id="e-again">לנסות שוב</button><button class="btn" data-go="home" id="e-home">לתפריט</button></div>
 </div></div>
 <div id="jarfx" aria-hidden="true"><div class="jw">
   <div class="plus" id="jfx-p" dir="ltr"></div>
@@ -621,7 +666,7 @@ function jarFx(prev,n){jt.forEach(clearTimeout);jt=[];const fx=$('#jarfx'),W=$('
   for(let k=0;k<vis;k++){const[x,y,r]=slot(base+k);h+=`<span class="ck fall" style="--x:${x}px;--y:${y}px;--r:${r}deg;--x0:${96+((k*29)%30)-15}px;animation-delay:${k*step}ms"></span>`}
   W.innerHTML=h;$('#jfx-p').textContent='+'+n;$('#jfx-l').textContent=n===1?'עוגייה אחת לצנצנת':n+' עוגיות לצנצנת';
   fx.classList.remove('out');fx.classList.add('show');
-  for(let k=1;k<=vis;k++)jt.push(setTimeout(()=>{$('#jar').textContent=prev+Math.round(n*k/vis)},(k-1)*step+520));
+  for(let k=1;k<=vis;k++)jt.push(setTimeout(()=>{$('#jar').textContent=prev+Math.round(n*k/vis);plop(k)},(k-1)*step+520));
   const endT=(vis-1)*step+560;
   jt.push(setTimeout(()=>{$('#jar').textContent=S.jar;const j=$('.jar');j.classList.remove('bump');void j.offsetWidth;j.classList.add('bump')},endT));
   jt.push(setTimeout(()=>{fx.classList.add('out');$('#end').classList.remove('wait')},endT+500));
@@ -651,7 +696,7 @@ function chipRow(el,items,isOn,click){el.innerHTML=items.map(([v,l])=>`<button d
 function multiTables(el,obj,after){chipRow(el,[[0,'כל הלוחות'],...ALL.map(i=>[i,String(i)])],v=>v?obj.ks.includes(v):obj.ks.length===10,
   v=>{const k=obj.ks;obj.ks=v===0?(k.length===10?[]:[...ALL]):k.includes(v)?k.filter(x=>x!==v):[...k,v].sort((x,y)=>x-y);save();after()});after()}
 const BHINT=(k,n)=>`עם ${k} תשובות נכונות ומעלה מתוך ${n} נפתחת שאלת בונוס עם עוגיית מזל.`;
-function endShow(t,p,n,again,mode,extra){const ex=$('#e-x');ex.innerHTML='';(extra||[]).forEach(x=>{const d=document.createElement('p');d.textContent=x;ex.appendChild(d)});ex.hidden=!(extra&&extra.length);$('#e-bonus').hidden=!mode;$('#e-bonus').onclick=()=>{$('#end').classList.remove('show');bonusStart(mode)};$('#e-t').textContent=t;$('#e-p').textContent=p;$('#e-box').innerHTML='';jarFlush();$('#end').classList.toggle('wait',$('#jarfx').classList.contains('show'));$('#e-again').onclick=()=>{$('#end').classList.remove('show');again()};$('#e-again').hidden=false;if(TM.on&&TM.last){const d=document.createElement('p');d.textContent=`זה היה התרגיל האחרון להיום. כל הכבוד, ${NM()}!`;ex.appendChild(d);ex.hidden=false;$('#e-again').hidden=true;$('#e-bonus').hidden=true;tmStop()}$('#end').classList.add('show');(mode?$('#e-bonus'):$('#e-again')).focus()}
+function endShow(t,p,n,again,mode,extra){const ex=$('#e-x');ex.innerHTML='';(extra||[]).forEach(x=>{const d=document.createElement('p');d.textContent=x;ex.appendChild(d)});ex.hidden=!(extra&&extra.length);$('#e-bonus').hidden=!mode;$('#e-bonus').onclick=()=>{$('#end').classList.remove('show');bonusStart(mode)};$('#e-t').textContent=t;$('#e-p').textContent=p;$('#e-box').innerHTML='';jarFlush();$('#end').classList.toggle('wait',$('#jarfx').classList.contains('show'));$('#e-again').onclick=()=>{$('#end').classList.remove('show');again()};$('#e-again').hidden=!!mode;$('#e-q').hidden=!!mode;$('#e-q').textContent='רוצה לנסות שוב, או להחליף משחק?';$('#e-home').textContent=mode?'לתפריט המשחקים':'להחליף משחק';if(TM.on&&TM.last){$('#e-q').hidden=true;$('#e-home').textContent='לתפריט';const d=document.createElement('p');d.textContent=`זה היה התרגיל האחרון להיום. כל הכבוד, ${NM()}!`;ex.appendChild(d);ex.hidden=false;$('#e-again').hidden=true;$('#e-bonus').hidden=true;tmStop()}$('#end').classList.add('show');(mode?$('#e-bonus'):$('#e-again')).focus()}
 function pop(t,p){$('#pop-t').textContent=t;$('#pop-p').textContent=p;$('#pop').classList.add('show');$('#pop-ok').focus()}
 let popAfter=null;
 $('#pop-ok').onclick=()=>{$('#pop').classList.remove('show');if(popAfter){const f=popAfter;popAfter=null;f()}};
@@ -717,7 +762,14 @@ $('#tc-copy').onclick=()=>copyText($('#tc-link').value,$('#tc-copy'));
 
 /* ---------- profile ---------- */
 let prG=null;
-function prSetup(){$('#pr-move').hidden=!S.profile;if(S.profile)$('#pr-mwa').href='https://wa.me/?text='+encodeURIComponent('הקישור להמשך המשחק בעוגיית הכפל: '+exportLink());const c=S.cls,p=S.profile||{};prG=p.g||null;$('#pr-name').value=p.name||'';$('#pr-pe').value=p.pe||'';msg('#pr-err','');
+function prAutoUI(){const box=$('#pr-auto');box.hidden=!API_URL;if(!API_URL)return;const pe=str($('#pr-pe').value,80),ok=okMail(pe),tok=ok&&S.vt[pe.toLowerCase()];
+  $('#pr-consent').checked=!!S.pcon;$('#pr-vbtn').hidden=!(S.pcon&&ok&&!tok);
+  msg('#pr-vst',!S.pcon?'':tok?`✓ פעיל: בסוף כל מבחן התוצאות נשלחות אוטומטית אל ${pe}.`:ok?'נשאר רק לאמת את המייל: שולחים קוד ומקלידים אותו כאן.':(S.cls&&S.cls.e&&S.cls.et?'✓ פעיל: התוצאות יישלחו למורה. אפשר להוסיף גם מייל של הורה, למעלה.':'כדי לקבל את התוצאות, כתבו למעלה את המייל של ההורים.'))}
+$('#pr-consent').onchange=()=>{S.pcon=$('#pr-consent').checked?Date.now():0;save();prAutoUI()};
+$('#pr-pe').addEventListener('input',()=>{$('#pr-verify').hidden=true;prAutoUI()});
+$('#pr-vbtn').onclick=()=>{const pe=str($('#pr-pe').value,80);if(!okMail(pe))return;$('#pr-vbtn').hidden=true;
+  verifyUI($('#pr-verify'),pe,()=>{if(S.profile){S.profile.pe=pe;save()}prAutoUI()})};
+function prSetup(){$('#pr-move').hidden=!S.profile;if(S.profile)$('#pr-mwa').href='https://wa.me/?text='+encodeURIComponent('הקישור להמשך המשחק בעוגיית הכפל: '+exportLink());const c=S.cls,p=S.profile||{};prG=p.g||null;$('#pr-name').value=p.name||'';$('#pr-pe').value=p.pe||'';msg('#pr-err','');$('#pr-verify').hidden=true;prAutoUI();
   $('#pr-class').hidden=!c;$('#pr-leave').hidden=!c;
   if(c)$('#pr-class').innerHTML=`${esc(classLine(c))}${c.t?`<small>המורה: ${esc(c.t)}</small>`:''}`;
   const hasR=!!(c&&c.r.length);$('#pr-rosterbox').hidden=!hasR;
@@ -864,10 +916,13 @@ $('#m-board').addEventListener('click',e=>{const b=e.target.closest('.mc');if(!b
 /* ---------- champion (typing) ---------- */
 const C={list:[],i:0,got:0,st:'ask',q:null};
 function cSetup(){$('#c-setup').hidden=false;$('#c-play').hidden=true;
-  multiTables($('#c-k'),S.champ,()=>{const n=S.champ.ks.length;$('#c-cnt').textContent=n?`${n*10} תרגילים בסיבוב (10 לכל לוח)`:T('בחרי לפחות לוח אחד','בחר לפחות לוח אחד');$('#c-go').disabled=!n});
+  if(![10,15,20].includes(S.champ.n))S.champ.n=10;
+  multiTables($('#c-k'),S.champ,()=>{const n=S.champ.ks.length;$('#c-cnt').textContent=n?`${S.champ.n} תרגילים מתוך הלוחות שנבחרו`:T('בחרי לפחות לוח אחד','בחר לפחות לוח אחד');$('#c-go').disabled=!n});
+  chipRow($('#c-n'),[[10,'10'],[15,'15'],[20,'20']],v=>S.champ.n===v,v=>{S.champ.n=v;save();const k=S.champ.ks.length;if(k)$('#c-cnt').textContent=`${v} תרגילים מתוך הלוחות שנבחרו`});
   chipRow($('#c-o'),[[1,'לפי הסדר'],[0,'מעורבב']],v=>!!v===S.champ.seq,v=>{S.champ.seq=!!v;save()})}
 $('#c-go').onclick=()=>{audio();if(!S.champ.ks.length)return;
-  let list=S.champ.ks.flatMap(k=>ALL.map(i=>[k,i]));if(!S.champ.seq)list=shuffle(list);
+  const all=S.champ.ks.flatMap(k=>ALL.map(i=>[k,i])),N=S.champ.n||10;let list=[];while(list.length<N)list=list.concat(shuffle(all));list=list.slice(0,N);
+  if(S.champ.seq)list.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
   C.list=list;C.i=0;C.got=0;$('#c-setup').hidden=true;$('#c-play').hidden=false;cNew()};
 function cNew(){const[a,b]=C.list[C.i];C.q=mk('mul',a,b);inp='';C.st='ask';C.good=false;
   cur={active:()=>C.st==='ask',draw:cEq,ok:cCheck,enter:()=>{if(C.st==='done')cNext()}};
@@ -907,7 +962,7 @@ function xRecord(v){if(X.st!=='ask')return;stopTick();X.st='wait';const q=X.q,go
 function xEnd(){if(TM.on&&TM.last){tmStop();setTimeout(()=>pop(`כל הכבוד, ${NM()}!`,'זה היה התרגיל האחרון להיום.'),900)}X.active=false;cur=null;document.body.classList.remove('locked');$('#x-back').hidden=false;
   const N=X.ans.length,okc=X.ans.filter(a=>a.good).length,ck=xCookies(X.ks.length,okc,N),pct=Math.round(okc/N*100),n=NM();
   S.jar+=ck;S.hist.unshift({d:Date.now(),ks:X.ks,N,ok:okc,ck});S.hist=S.hist.slice(0,40);save();chime();jarFlush();
-  X.res={N,okc,ck,pct,d:new Date()};$('#x-bonus').hidden=pct<70;$('#x-bnote').hidden=pct>=70;
+  X.res={N,okc,ck,pct,d:new Date()};$('#x-bonus').hidden=pct<70;$('#x-bnote').hidden=pct>=70;$('#x-again').hidden=pct>=70;$('#x-q').hidden=pct>=70;$('#x-home').textContent=pct>=70?'לתפריט המשחקים':'להחליף משחק';
   $('#x-title').textContent=pct===100?T(`מושלמת, ${n}!`,`מושלם, ${n}!`):pct>=80?`כל הכבוד, ${n}!`:pct>=60?`עבודה יפה, ${n}!`:'כל מבחן הוא עוד תרגול. ממשיכים!';
   $('#x-ok').textContent=`${okc} / ${N}`;$('#x-ck').textContent=ck;
   $('#x-break').innerHTML=X.ks.map(k=>{const r=X.ans.filter(a=>a.q.k===k),g=r.filter(a=>a.good).length;return`<div class="brow"><span>לוח ${k}</span><span class="track"><i style="width:${r.length?g/r.length*100:0}%"></i></span><span class="n">${g} / ${r.length}</span></div>`}).join('');
@@ -931,22 +986,17 @@ function mailUpdate(){const pe=str($('#x-pe').value,80),te=S.cls&&S.cls.e||'',to
 $('#x-pe').oninput=()=>{const pe=str($('#x-pe').value,80);if(S.profile&&(okMail(pe)||!pe)){S.profile.pe=pe;save()}mailUpdate()};
 const breakText=()=>X.ks.map(k=>{const a=X.ans.filter(x=>x.q.k===k);return`לוח ${k}: ${a.filter(x=>x.good).length} מתוך ${a.length}`}).join('\n');
 const mistText=()=>X.ans.filter(a=>!a.good).map(a=>`${eqText(a.q)}  (${a.v===null?'לא נענה בזמן':'התשובה שניתנה: '+a.v})`).join('\n');
-function xSendReset(){X.sent=false;const b=$('#x-send');b.hidden=!API_URL;b.disabled=false;b.textContent='שליחת התוצאות';$('#x-consent').checked=false;$('#x-consent').closest('.consent').hidden=!API_URL;
-  $('#x-verify').hidden=true;$('#x-verify').innerHTML='';msg('#x-smsg','');$('#x-mail').classList.toggle('main',!API_URL)}
-async function xSend(){if(X.sent)return;const pe=str($('#x-pe').value,80),c=S.cls,te=c&&c.e&&c.et?c.e:'';
-  if(!$('#x-consent').checked){msg('#x-smsg','צריך לסמן קודם את אישור ההורה');return}
-  if(pe&&!okMail(pe)){msg('#x-smsg','כתובת המייל לא נראית תקינה');return}
-  if(!pe&&!te){msg('#x-smsg','צריך למלא את המייל של ההורים');return}
-  if(pe&&!S.vt[pe.toLowerCase()]){msg('#x-smsg','');verifyUI($('#x-verify'),pe,()=>xSend());return}
-  const r=X.res,b=$('#x-send');b.disabled=true;msg('#x-smsg','שולחים...');
+const autoOn=()=>{if(!API_URL||!S.pcon)return null;const pe=S.profile&&S.profile.pe||'',pt=pe&&S.vt[pe.toLowerCase()]||'',c=S.cls,te=c&&c.e&&c.et?c.e:'';
+  return pt||te?{pe:pt?pe:'',pt,te,tt:te?c.et:''}:null};
+function xSendReset(){X.sent=false;msg('#x-smsg','');const on=autoOn();$('#x-howto').hidden=!!on||!API_URL;$('#x-manual').open=!API_URL;if(on)xSend(on)}
+async function xSend(o){if(X.sent)return;const r=X.res,c=S.cls,who=o.pe&&o.te?'להורים ולמורה':o.pe?'להורים':'למורה';msg('#x-smsg',`שולחים את התוצאות ${who}...`);
   try{const res=await api({action:'result',consent:true,name:NM(),g:G(),cls:c?c.c:'',school:c?c.s:'',city:c?c.y:'',teacher:c?c.t:'',tables:X.ks.join(', '),ok:r.okc,n:r.N,cookies:r.ck,
-      breakdown:breakText(),mistakes:mistText(),pe,pet:pe?S.vt[pe.toLowerCase()]:'',te,tet:te?c.et:''});
-    if(res.ok&&res.sent){X.sent=true;b.textContent='נשלח';msg('#x-smsg',`נשלח! התוצאות בדרך ${pe&&te?'להורים ולמורה':pe?'להורים':'למורה'}.`);$('#x-smsg').insertAdjacentHTML('beforeend','<span class="spamnote"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>לא מגיע תוך כמה דקות? כדאי להציץ גם בתיקיית הספאם.</span></span>')}
-    else if(res.ok){b.disabled=false;msg('#x-smsg','התוצאות נשמרו, אבל המייל לא יצא כי הגענו למגבלת השליחה היומית. אפשר לשלוח מאפליקציית המייל.')}
-    else if(res.err==='bad token'&&pe){delete S.vt[pe.toLowerCase()];save();b.disabled=false;xSend()}
-    else{b.disabled=false;msg('#x-smsg','השליחה לא הצליחה. אפשר לנסות שוב, או לשלוח מאפליקציית המייל.')}}
-  catch(e){b.disabled=false;msg('#x-smsg','אין חיבור לשרת כרגע. אפשר לנסות שוב, או לשלוח מאפליקציית המייל.')}}
-$('#x-send').onclick=()=>xSend();
+      breakdown:breakText(),mistakes:mistText(),pe:o.pe,pet:o.pt,te:o.te,tet:o.tt});
+    if(res.ok&&res.sent){X.sent=true;msg('#x-smsg',`✓ התוצאות נשלחו אוטומטית ${who}.`);$('#x-smsg').insertAdjacentHTML('beforeend','<span class="spamnote"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>המיילים מגיעים מ-<bdi dir="ltr">ugiyat.hakefel@gmail.com</bdi>. לא מגיע תוך כמה דקות? כדאי להציץ גם בתיקיית הספאם.</span></span>')}
+    else if(res.ok)msg('#x-smsg','התוצאות נשמרו, אבל המייל לא יצא היום כי הגענו למגבלת השליחה היומית. אפשר לשלוח ידנית, למטה.');
+    else if(res.err==='bad token'){if(o.pe)delete S.vt[o.pe.toLowerCase()];save();msg('#x-smsg','צריך לאמת שוב את המייל של ההורים, בעמוד "מי משחק?". בינתיים אפשר לשלוח ידנית, למטה.')}
+    else msg('#x-smsg','השליחה האוטומטית לא הצליחה הפעם. אפשר לשלוח ידנית, למטה.')}
+  catch(e){msg('#x-smsg','אין חיבור לשרת כרגע, אז התוצאות לא נשלחו אוטומטית. אפשר לשלוח ידנית, למטה.')}}
 $('#x-copy').onclick=()=>copyText(mailSubject()+'\n\n'+mailText(),$('#x-copy'));
 $('#x-again').onclick=xSetup;$('#x-bonus').onclick=()=>bonusStart('test');
 
@@ -1018,7 +1068,7 @@ function bRender(){const g=$('#b-grid');g.style.gridTemplateColumns=`repeat(${B.
   B.rows.forEach((a,ri)=>{h+=`<span class="h">${a}</span>`;B.cols.forEach((b,ci)=>{const i=ri*B.cols.length+ci;h+=bCell(B.cells[i],i)})});g.innerHTML=h;
   const tr=$('#b-tray');tr.hidden=B.type!=='reorder';if(B.type==='reorder')tr.innerHTML=B.tiles.filter(t=>!t.used).map(t=>`<button class="tile" data-t="${t.id}">${t.v}</button>`).join('')}
 $('#b-grid').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b||B.done)return;const i=+b.dataset.i;audio();
-  if(B.type==='fill'){B.sel=i;inp=B.cells[i].in||'';bRender()}
+  if(B.type==='fill'){B.sel=i;B.cells[i].in='';B.cells[i].st='';inp='';bRender()}
   else if(B.type==='odd')bOdd(i);
   else if(B.type==='reorder'){if(B.slots[i]!=null){B.tiles.find(t=>t.id===B.slots[i]).used=false;B.slots[i]=null;B.cells[i].st='';bRender()}}
   else{if(B.pick<0)B.pick=i;else if(B.pick===i)B.pick=-1;else{[B.order[B.pick],B.order[i]]=[B.order[i],B.order[B.pick]];B.pick=-1;B.cells.forEach(c=>c.st='');tone([700],.1,.06)}bRender()}};
@@ -1043,7 +1093,7 @@ function bLose(){B.done=true;cur=null;
   if(B.type==='odd')B.cells.forEach(c=>{if(c.odd){c.show=c.v;c.st='reveal'}});
   bRender();shake($('#b-fc'));msg('#b-msg','הפעם העוגייה נשארה סגורה. בכחול: הפתרון. בפעם הבאה היא תיפתח!');bAfter()}
 function bAfter(){$('#b-padbox').hidden=true;$('#b-check').hidden=true;$('#b-after').hidden=false;later(()=>$('#b-back').focus(),300)}
-$('#b-back').onclick=()=>go(B.mode);
+$('#b-back').onclick=()=>go('home');
 
 /* ---------- server (Google Apps Script) ---------- */
 async function api(d){if(!API_URL)throw new Error('no server');const ac=new AbortController(),t=setTimeout(()=>ac.abort(),20000);
@@ -1107,6 +1157,12 @@ const MUS={ab:null,src:null,g:null};
 function musicPlay(){const a=audio();if(!a||!MUS.ab)return false;
   const go=buf=>{try{const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=.0001;g.gain.exponentialRampToValueAtTime(.8,a.currentTime+.4);s.connect(g).connect(a.destination);s.start();MUS.src=s;MUS.g=g;s.onended=()=>{if(MUS.src===s)MUS.src=null}}catch(x){}};
   try{const p=a.decodeAudioData(MUS.ab.slice(0),go,()=>{});if(p&&p.then)p.catch(()=>{})}catch(x){return false}return true}
+/* soft, non-metallic "plop" of a cookie landing on cookies: a muffled thump plus a tiny crumbly rustle */
+function plop(k){const a=S.mute?null:ac;if(!a)return;try{const t=a.currentTime,f=150+((k*37)%40);
+  const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(f*1.6,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+.09);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.13);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.15);
+  const len=Math.floor(a.sampleRate*.07),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+  const n=a.createBufferSource(),lp=a.createBiquadFilter(),ng=a.createGain();n.buffer=buf;lp.type='lowpass';lp.frequency.value=1400;ng.gain.value=.09;n.connect(lp).connect(ng).connect(a.destination);n.start(t+.005)}catch(x){}}
 function clink(){const a=S.mute?null:ac;if(!a)return;try{const t=a.currentTime;
   [[2637,0,.13],[3951,0,.07],[2349,.085,.1],[3520,.085,.05],[1975,.2,.05]].forEach(([f,d,v])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;
     g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(v,t+d+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d+.32);o.connect(g).connect(a.destination);o.start(t+d);o.stop(t+d+.35)})}catch(x){}}
