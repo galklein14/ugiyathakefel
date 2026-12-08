@@ -1,5 +1,5 @@
 // עוגיית הכפל – עבודה בלי אינטרנט
-const CACHE = 'kefel-v10';
+const CACHE = 'kefel-v11';
 const CORE = ['/', '/index.html', '/privacy.html', '/manifest.webmanifest', '/favicon.png',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png',
   '/fonts/rubik-hebrew-400-normal.woff2', '/fonts/rubik-hebrew-600-normal.woff2', '/fonts/rubik-hebrew-800-normal.woff2',

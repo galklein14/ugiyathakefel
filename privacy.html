@@ -10,7 +10,7 @@
 @font-face{font-family:Rubik;font-weight:400;font-display:swap;src:url('/fonts/rubik-hebrew-400-normal.woff2') format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
 @font-face{font-family:Rubik;font-weight:400;font-display:swap;src:url('/fonts/rubik-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:Rubik;font-weight:800;font-display:swap;src:url('/fonts/rubik-hebrew-800-normal.woff2') format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-:root{color-scheme:light dark;--bg:light-dark(#fff3f6,#24121b);--card:light-dark(#fff,#331c27);--ink:light-dark(#4a2418,#fbe9ee);--soft:light-dark(#8a5a4c,#d5b3bd);--pink:#e2457a;--sky:#1e9ad6}
+:root{color-scheme:light dark;--bg:#fff3f6;--card:#fff;--ink:#4a2418;--soft:#8a5a4c;--pink:#e2457a;--sky:#1e9ad6}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Rubik,system-ui,sans-serif}
 header{background:var(--pink);color:#fff;padding:14px max(5vw,16px)}
@@ -22,6 +22,7 @@ h2{font-size:21px;margin:26px 0 6px}
 p,li{margin:6px 0}
 .sub{color:var(--soft);font-size:15px}
 a{color:var(--sky)}
+@media (prefers-color-scheme:dark){:root{--bg:#24121b;--card:#331c27;--ink:#fbe9ee;--soft:#d5b3bd}}
 </style>
 </head>
 <body>
