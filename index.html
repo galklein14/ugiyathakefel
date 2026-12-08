@@ -654,7 +654,7 @@ window.addEventListener('error',function(e){if(e&&e.message)show(e.message+' @'+
 window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;show('Promise: '+(r&&r.message?r.message:String(r)))})})();
 </script>
 <script>
-{
+(function(){
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEY='kefel-bakery-v1',ROUND=10,APP_URL='https://ugiyathakefel.com/',API_URL='https://script.google.com/macros/s/AKfycbzYytebNm5sSnQLWxv8Jr5EV1qobzKlxTizAsu6cjd4REeSa7YGq_9iDPsSPHwGEOW9fQ/exec',ALL=[1,2,3,4,5,6,7,8,9,10];
 let S={m:{},jar:0,tables:[2,3,4,5,6,7,8,9,10],mute:false,antT:20,duel:{n:['',''],t:20,r:5,k:0,seq:true},champ:{ks:null,seq:true},test:{ks:null},profile:null,cls:null,hist:[],tdraft:null};
@@ -1345,7 +1345,7 @@ window.addEventListener('hashchange',()=>{if(readHash())go('profile');else readM
 const fresh=readHash();
 jarSync();board();applyG();go(!S.profile||fresh?'profile':'home');readMove();intro();
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
-}
+})();
 </script>
 </body>
 </html>
