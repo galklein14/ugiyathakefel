@@ -1006,8 +1006,9 @@ function cEq(){$('#c-q').innerHTML=`${C.q.a} × ${C.q.b} = ${slot(C.st==='done'&
 function cDone(){$('#c-next').hidden=false;padOn('#s-champ',false)}
 function cCheck(){if(C.over)return;const q=C.q;
   if(+inp===q.ans){C.st='done';C.good=true;C.got++;record(q.a,q.b,q.tries===0);save();cEq();msg('#c-msg',praise());chime();cDone();const i=C.i;later(()=>{if(C.st==='done'&&C.i===i)cNext()},1100)}
-  else{oops();q.tries++;inp='';cEq();shake($('#c-q'));msg('#c-msg',T('לא בדיוק, נסי שוב','לא בדיוק, נסה שוב'));
-    if(q.tries>=3){C.st='done';inp=String(q.ans);cEq();msg('#c-msg',`התשובה היא ${q.ans}. נחזור עליה בפעם אחרת`);cDone();$('#c-next').focus()}}}
+  else{oops();q.tries++;inp='';cEq();shake($('#c-q'));
+    /* no skipping: the only way forward is the right answer; after 3 tries a hint, never the answer */
+    msg('#c-msg',q.tries>=3?`רמז: זה כמו לחבר את ${q.b}, ${q.a} פעמים. ${T('נסי','נסה')} שוב!`:T('לא בדיוק, נסי שוב','לא בדיוק, נסה שוב'))}}
 function cNext(){if(C.over)return;C.i++;if(C.i>=C.list.length)cFinish(false);else cNew()}
 $('#c-next').onclick=cNext;
 
