@@ -243,6 +243,9 @@ background:repeating-linear-gradient(90deg,#e2457a 0 7px,#c93266 7px 9px,#ee6b96
   header .icon,header .jar{flex:1 1 auto;justify-content:center;height:40px;padding:0 6px;gap:5px;font-size:clamp(12px,3.5vw,15px);white-space:nowrap;min-width:0}
   header .jar .ck{--s:20px!important}
 }
+#c-play .hud{display:flex;justify-content:space-between;align-items:center}
+#c-clock{font:800 18px Rubik,sans-serif;color:var(--pink)}
+#c-bar.low{background:#f2a03d}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:12px 0;line-height:1.5}
 .consent input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--pink)}
 .consent a,.field small a,footer a{color:var(--sky)}
@@ -503,11 +506,13 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
     <p class="story">תרגול בעל פה: רואים תרגיל, מקלידים את התשובה ולוחצים Enter. כמה שיותר מהר!</p>
     <div class="field">אילו לוחות משתתפים?<div class="chips" id="c-k"></div><p class="note" id="c-cnt"></p></div>
     <div class="field">כמה תרגילים?<div class="chips" id="c-n"></div></div>
+    <div class="field">כמה זמן לכל הסיבוב?<div class="chips" id="c-t"></div><p class="note" id="c-tnote"></p></div>
     <div class="field">סדר התרגילים<div class="chips" id="c-o"></div><p class="note">"לפי הסדר": לוח אחרי לוח, מ-1 עד 10. "מעורבב": כל התרגילים של הלוחות הנבחרים מעורבבים יחד.</p></div>
     <button class="btn main big" id="c-go">מתחילים</button>
   </div>
   <div id="c-play" hidden>
-    <div class="hud"><span id="c-info"></span></div>
+    <div class="hud"><span id="c-info"></span><span id="c-clock"></span></div>
+    <div class="bar" id="c-barw"><i id="c-bar"></i></div>
     <div id="c-q" class="eq huge"></div>
     <div id="c-msg" class="msg" aria-live="polite"></div>
     <div class="padbox"></div>
@@ -960,28 +965,44 @@ $('#m-board').addEventListener('click',e=>{const b=e.target.closest('.mc');if(!b
   else{oops();[other,b].forEach(x=>{x.classList.remove('sel');shake(x)});M.miss.add(id);M.miss.add(+other.dataset.id);msg('#m-msg',T('הזוג הזה לא מתאים, נסי שוב','הזוג הזה לא מתאים, נסה שוב'))}});
 
 /* ---------- champion (typing) ---------- */
-const C={list:[],i:0,got:0,st:'ask',q:null};
+const C={list:[],i:0,got:0,st:'ask',q:null,t0:0,timed:0,over:false};
+const C_TIMES={10:[60,75,90],15:[60,75,90,105,120],20:[60,75,90,105,120,135,150]};
+const cTimes=()=>C_TIMES[S.champ.n]||C_TIMES[10];
+const cFix=()=>{const L=cTimes();if(S.champ.t!==0&&!L.includes(S.champ.t))S.champ.t=L[L.length-1]};
+function cTimeRow(){cFix();const L=cTimes();chipRow($('#c-t'),[...L.map(v=>[v,`${v} שניות`]),[0,'בלי שעון']],v=>S.champ.t===v,v=>{S.champ.t=v;save();cTimeNote()});cTimeNote()}
+function cTimeNote(){const t=S.champ.t,n=S.champ.n;$('#c-tnote').textContent=t?`${n} תרגילים ב-${t} שניות: בממוצע ${Math.round(t/n*10)/10} שניות לתרגיל.`:'בלי הגבלת זמן, בקצב שלך.'}
 function cSetup(){$('#c-setup').hidden=false;$('#c-play').hidden=true;
   if(![10,15,20].includes(S.champ.n))S.champ.n=10;
   multiTables($('#c-k'),S.champ,()=>{const n=S.champ.ks.length;$('#c-cnt').textContent=n?`${S.champ.n} תרגילים מתוך הלוחות שנבחרו`:T('בחרי לפחות לוח אחד','בחר לפחות לוח אחד');$('#c-go').disabled=!n});
-  chipRow($('#c-n'),[[10,'10'],[15,'15'],[20,'20']],v=>S.champ.n===v,v=>{S.champ.n=v;save();const k=S.champ.ks.length;if(k)$('#c-cnt').textContent=`${v} תרגילים מתוך הלוחות שנבחרו`});
+  chipRow($('#c-n'),[[10,'10'],[15,'15'],[20,'20']],v=>S.champ.n===v,v=>{S.champ.n=v;save();const k=S.champ.ks.length;if(k)$('#c-cnt').textContent=`${v} תרגילים מתוך הלוחות שנבחרו`;cTimeRow()});
+  if(S.champ.t===undefined)S.champ.t=cTimes()[cTimes().length-1];cTimeRow();
   chipRow($('#c-o'),[[1,'לפי הסדר'],[0,'מעורבב']],v=>!!v===S.champ.seq,v=>{S.champ.seq=!!v;save()})}
 $('#c-go').onclick=()=>{audio();if(!S.champ.ks.length)return;
   const all=S.champ.ks.flatMap(k=>ALL.map(i=>[k,i])),N=S.champ.n||10;let list=[];while(list.length<N)list=list.concat(shuffle(all));list=list.slice(0,N);
   if(S.champ.seq)list.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
-  C.list=list;C.i=0;C.got=0;$('#c-setup').hidden=true;$('#c-play').hidden=false;cNew()};
+  C.list=list;C.i=0;C.got=0;C.over=false;C.timed=S.champ.t||0;$('#c-setup').hidden=true;$('#c-play').hidden=false;
+  $('#c-barw').hidden=!C.timed;$('#c-clock').textContent='';C.t0=performance.now();
+  if(C.timed)runTimer(C.timed,(p,left)=>{$('#c-bar').style.width=(100-p*100)+'%';$('#c-bar').classList.toggle('low',left<=10);$('#c-clock').textContent=Math.ceil(left)+' שנ׳'},cTimeUp);
+  cNew()};
+function cTimeUp(){if(C.over)return;C.over=true;C.st='done';cur=null;padOn('#s-champ',false);$('#c-next').hidden=true;msg('#c-msg','נגמר הזמן!');oops();
+  later(()=>cFinish(true),900)}
+function cFinish(timeUp){stopTick();C.over=true;dots('#c-dots',Math.min(C.i,C.list.length),C.list.length);const N=C.list.length,all=C.got===N&&!timeUp,need=Math.ceil(N*.7),ok=C.got>=need;
+  const secs=Math.round((performance.now()-C.t0)/100)/10,extra=[];
+  if(C.timed&&!timeUp)extra.push(`סיימת את כל ${N} התרגילים ב-${secs} שניות, מתוך ${C.timed}.`);
+  if(timeUp)extra.push(`הספקת ${Math.min(C.i,N)} תרגילים מתוך ${N} לפני שנגמר הזמן.`);
+  if(!ok)extra.push(BHINT(need,N));
+  endShow(timeUp?'נגמר הזמן!':all?T('אלופת הכפל!','אלוף הכפל!'):ok?T('כמעט אלופה!','כמעט אלוף!'):'עוד קצת תרגול ומגיעים לשם!',`${C.got} תשובות נכונות מתוך ${N}.`,C.got,()=>$('#c-go').click(),ok?'champ':null,extra)}
 function cNew(){const[a,b]=C.list[C.i];C.q=mk('mul',a,b);inp='';C.st='ask';C.good=false;
   cur={active:()=>C.st==='ask',draw:cEq,ok:cCheck,enter:()=>{if(C.st==='done')cNext()}};
   cEq();msg('#c-msg','');$('#c-next').hidden=true;padOn('#s-champ',true);
   $('#c-info').textContent=`תרגיל ${C.i+1} מתוך ${C.list.length} · ${C.got} נכונות`;dots('#c-dots',C.i,C.list.length)}
 function cEq(){$('#c-q').innerHTML=`${C.q.a} × ${C.q.b} = ${slot(C.st==='done'&&C.good?'good':'')}`}
 function cDone(){$('#c-next').hidden=false;padOn('#s-champ',false)}
-function cCheck(){const q=C.q;
+function cCheck(){if(C.over)return;const q=C.q;
   if(+inp===q.ans){C.st='done';C.good=true;C.got++;S.jar++;record(q.a,q.b,q.tries===0);jar();cEq();msg('#c-msg',praise());chime();cDone();const i=C.i;later(()=>{if(C.st==='done'&&C.i===i)cNext()},1100)}
   else{oops();q.tries++;inp='';cEq();shake($('#c-q'));msg('#c-msg',T('לא בדיוק, נסי שוב','לא בדיוק, נסה שוב'));
     if(q.tries>=3){C.st='done';inp=String(q.ans);cEq();msg('#c-msg',`התשובה היא ${q.ans}. נחזור עליה בפעם אחרת`);cDone();$('#c-next').focus()}}}
-function cNext(){C.i++;if(C.i>=C.list.length){dots('#c-dots',C.i,C.list.length);const all=C.got===C.list.length;
-  endShow(all?T('אלופת הכפל!','אלוף הכפל!'):C.got>=C.list.length*.7?T('כמעט אלופה!','כמעט אלוף!'):'עוד קצת תרגול ומגיעים לשם!',`${C.got} תשובות נכונות מתוך ${C.list.length}.`,C.got,()=>$('#c-go').click(),C.got>=Math.ceil(C.list.length*.7)?'champ':null,C.got>=Math.ceil(C.list.length*.7)?null:[BHINT(Math.ceil(C.list.length*.7),C.list.length)])}else cNew()}
+function cNext(){if(C.over)return;C.i++;if(C.i>=C.list.length)cFinish(false);else cNew()}
 $('#c-next').onclick=cNext;
 
 /* ---------- test: עוגיות בצרורות ---------- */
