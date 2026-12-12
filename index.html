@@ -970,7 +970,7 @@ const C_TIMES={10:[60,75,90],15:[60,75,90,105,120],20:[60,75,90,105,120,135,150]
 const cTimes=()=>C_TIMES[S.champ.n]||C_TIMES[10];
 const cFix=()=>{const L=cTimes();if(S.champ.t!==0&&!L.includes(S.champ.t))S.champ.t=L[L.length-1]};
 function cTimeRow(){cFix();const L=cTimes();chipRow($('#c-t'),[...L.map(v=>[v,`${v} שניות`]),[0,'בלי שעון']],v=>S.champ.t===v,v=>{S.champ.t=v;save();cTimeNote()});cTimeNote()}
-function cTimeNote(){const t=S.champ.t,n=S.champ.n;$('#c-tnote').textContent=t?`${n} תרגילים ב-${t} שניות: בממוצע ${Math.round(t/n*10)/10} שניות לתרגיל.`:'בלי הגבלת זמן, בקצב שלך.'}
+function cTimeNote(){const t=S.champ.t,n=S.champ.n;$('#c-tnote').textContent=t?`${n} תרגילים ב-${t} שניות: בממוצע ${Math.round(t/n*10)/10} שניות לתרגיל. מסיימים בזמן? עוגייה על כל תשובה נכונה. לא מספיקים? אין עוגיות.`:'בלי הגבלת זמן, בקצב שלך. בלי שעון מקבלים עוגייה אחת לסיבוב.'}
 function cSetup(){dingLoad();$('#c-setup').hidden=false;$('#c-play').hidden=true;
   if(![10,15,20].includes(S.champ.n))S.champ.n=10;
   multiTables($('#c-k'),S.champ,()=>{const n=S.champ.ks.length;$('#c-cnt').textContent=n?`${S.champ.n} תרגילים מתוך הלוחות שנבחרו`:T('בחרי לפחות לוח אחד','בחר לפחות לוח אחד');$('#c-go').disabled=!n});
@@ -989,10 +989,15 @@ function cTimeUp(){if(C.over)return;C.over=true;C.st='done';cur=null;padOn('#s-c
   later(()=>cFinish(true),900)}
 function cFinish(timeUp){stopTick();C.over=true;dots('#c-dots',Math.min(C.i,C.list.length),C.list.length);const N=C.list.length,all=C.got===N&&!timeUp,need=Math.ceil(N*.7),ok=C.got>=need;
   const secs=Math.round((performance.now()-C.t0)/100)/10,extra=[];
+  /* cookies: timed round finished in time = one per correct answer; time ran out = none; no clock = one cookie for the round */
+  const ck=C.timed?(timeUp?0:C.got):(C.got>0?1:0);S.jar+=ck;save();
+  if(C.timed&&!timeUp)extra.push(`${C.got} עוגיות לצנצנת: עוגייה על כל תשובה נכונה, כי סיימת בזמן!`);
+  if(timeUp)extra.push(T('לא הספקת לסיים בזמן, ולכן הפעם אין עוגיות. נסי שוב!','לא הספקת לסיים בזמן, ולכן הפעם אין עוגיות. נסה שוב!'));
+  if(!C.timed)extra.push(`בלי שעון מקבלים עוגייה אחת לסיבוב. ${T('רוצה','רוצה')} עוגייה על כל תשובה נכונה? ${T('בחרי','בחר')} זמן ו${T('סיימי','סיים')} בזמן!`);
   if(C.timed&&!timeUp)extra.push(`סיימת את כל ${N} התרגילים ב-${secs} שניות, מתוך ${C.timed}.`);
   if(timeUp)extra.push(`הספקת ${Math.min(C.i,N)} תרגילים מתוך ${N} לפני שנגמר הזמן.`);
   if(!ok)extra.push(BHINT(need,N));
-  endShow(timeUp?'נגמר הזמן!':all?T('אלופת הכפל!','אלוף הכפל!'):ok?T('כמעט אלופה!','כמעט אלוף!'):'עוד קצת תרגול ומגיעים לשם!',`${C.got} תשובות נכונות מתוך ${N}.`,C.got,()=>$('#c-go').click(),ok?'champ':null,extra)}
+  endShow(timeUp?'נגמר הזמן!':all?T('אלופת הכפל!','אלוף הכפל!'):ok?T('כמעט אלופה!','כמעט אלוף!'):'עוד קצת תרגול ומגיעים לשם!',`${C.got} תשובות נכונות מתוך ${N}.`,ck,()=>$('#c-go').click(),ok?'champ':null,extra)}
 function cNew(){const[a,b]=C.list[C.i];C.q=mk('mul',a,b);inp='';C.st='ask';C.good=false;
   cur={active:()=>C.st==='ask',draw:cEq,ok:cCheck,enter:()=>{if(C.st==='done')cNext()}};
   cEq();msg('#c-msg','');$('#c-next').hidden=true;padOn('#s-champ',true);
@@ -1000,7 +1005,7 @@ function cNew(){const[a,b]=C.list[C.i];C.q=mk('mul',a,b);inp='';C.st='ask';C.goo
 function cEq(){$('#c-q').innerHTML=`${C.q.a} × ${C.q.b} = ${slot(C.st==='done'&&C.good?'good':'')}`}
 function cDone(){$('#c-next').hidden=false;padOn('#s-champ',false)}
 function cCheck(){if(C.over)return;const q=C.q;
-  if(+inp===q.ans){C.st='done';C.good=true;C.got++;S.jar++;record(q.a,q.b,q.tries===0);jar();cEq();msg('#c-msg',praise());chime();cDone();const i=C.i;later(()=>{if(C.st==='done'&&C.i===i)cNext()},1100)}
+  if(+inp===q.ans){C.st='done';C.good=true;C.got++;record(q.a,q.b,q.tries===0);save();cEq();msg('#c-msg',praise());chime();cDone();const i=C.i;later(()=>{if(C.st==='done'&&C.i===i)cNext()},1100)}
   else{oops();q.tries++;inp='';cEq();shake($('#c-q'));msg('#c-msg',T('לא בדיוק, נסי שוב','לא בדיוק, נסה שוב'));
     if(q.tries>=3){C.st='done';inp=String(q.ans);cEq();msg('#c-msg',`התשובה היא ${q.ans}. נחזור עליה בפעם אחרת`);cDone();$('#c-next').focus()}}}
 function cNext(){if(C.over)return;C.i++;if(C.i>=C.list.length)cFinish(false);else cNew()}
