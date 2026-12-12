@@ -982,7 +982,8 @@ $('#c-go').onclick=()=>{audio();if(!S.champ.ks.length)return;
   if(S.champ.seq)list.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
   C.list=list;C.i=0;C.got=0;C.over=false;C.timed=S.champ.t||0;$('#c-setup').hidden=true;$('#c-play').hidden=false;
   $('#c-barw').hidden=!C.timed;$('#c-clock').textContent='';C.t0=performance.now();
-  if(C.timed)runTimer(C.timed,(p,left)=>{$('#c-bar').style.width=(100-p*100)+'%';$('#c-bar').classList.toggle('low',left<=10);$('#c-clock').textContent=Math.ceil(left)+' שנ׳'},cTimeUp);
+  C.bell=99;if(C.timed)runTimer(C.timed,(p,left)=>{$('#c-bar').style.width=(100-p*100)+'%';$('#c-bar').classList.toggle('low',left<=10);$('#c-clock').textContent=Math.ceil(left)+' שנ׳';
+    const sec=Math.ceil(left);if(sec<=10&&sec>0&&sec<C.bell&&!C.over){C.bell=sec;crossBell((11-sec)/10)}},cTimeUp);
   cNew()};
 function cTimeUp(){if(C.over)return;C.over=true;C.st='done';cur=null;padOn('#s-champ',false);$('#c-next').hidden=true;msg('#c-msg','נגמר הזמן!');oops();
   later(()=>cFinish(true),900)}
@@ -1230,6 +1231,10 @@ function plop(k){const a=S.mute?null:ac;if(!a)return;try{const t=a.currentTime,f
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.13);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.15);
   const len=Math.floor(a.sampleRate*.07),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
   const n=a.createBufferSource(),lp=a.createBiquadFilter(),ng=a.createGain();n.buffer=buf;lp.type='lowpass';lp.frequency.value=1400;ng.gain.value=.09;n.connect(lp).connect(ng).connect(a.destination);n.start(t+.005)}catch(x){}}
+/* railroad-crossing bell: two quick strikes, louder each second */
+function crossBell(level){const a=S.mute?null:ac;if(!a)return;try{const t0=a.currentTime,v=.03+.17*Math.max(0,Math.min(1,level));
+  [0,.26].forEach(d=>{const t=t0+d;[[1180,1],[2950,.45],[4720,.22],[6300,.1]].forEach(([f,m])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*m,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.22+.1*(1-m));o.connect(g).connect(a.destination);o.start(t);o.stop(t+.35)})})}catch(x){}}
 function clink(){const a=S.mute?null:ac;if(!a)return;try{const t=a.currentTime;
   [[2637,0,.13],[3951,0,.07],[2349,.085,.1],[3520,.085,.05],[1975,.2,.05]].forEach(([f,d,v])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;
     g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(v,t+d+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d+.32);o.connect(g).connect(a.destination);o.start(t+d);o.stop(t+d+.35)})}catch(x){}}
