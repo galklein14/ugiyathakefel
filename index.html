@@ -248,6 +248,23 @@ background:repeating-linear-gradient(90deg,#e2457a 0 7px,#c93266 7px 9px,#ee6b96
 #c-bar.low{background:#f2a03d}
 #brk{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 30%,#ffe1ea,#ffc2d5 70%,#f7a3bf);overflow:auto}
 #brk[hidden]{display:none}
+#tpk{position:fixed;inset:0;z-index:47;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 30%,#fff0f4,#ffd0de 70%,#f7a9c3);overflow:auto}
+#tpk[hidden]{display:none}
+.tpk-card{width:min(420px,100%);background:var(--card);border-radius:26px;padding:24px 20px 20px;text-align:center;box-shadow:0 14px 40px rgba(120,20,60,.22)}
+.tpk-card h2{margin:4px 0 6px;color:var(--pink);font-size:25px;line-height:1.25}
+.tpk-card .note{margin:0 0 14px}
+.tpk-big{font:900 64px/1 Rubik,sans-serif;color:var(--ink);margin:6px 0 0}
+.tpk-big small{display:block;font-size:19px;font-weight:700;color:var(--soft);margin-top:4px}
+.tpk-jar{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:58px;margin:12px auto 6px;max-width:300px}
+.tpk-jar span{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f1c07c,#d9933f);box-shadow:inset 0 -2px 0 #b06f25;position:relative;animation:tpkPop .25s ease-out}
+.tpk-jar span::before,.tpk-jar span::after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:#5a2a12;top:6px;left:6px}
+.tpk-jar span::after{top:12px;left:13px}
+@keyframes tpkPop{from{transform:scale(.3)}to{transform:scale(1)}}
+#tpk-r{width:100%;height:36px;accent-color:var(--pink);margin:6px 0 0;cursor:pointer}
+.tpk-ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);font-weight:700}
+.tpk-go{width:100%;margin-top:16px;font-size:21px;padding:14px}
+#tpk-no{background:none;border:0;color:var(--soft);text-decoration:underline;font:inherit;font-size:15px;margin-top:12px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.tpk-jar span{animation:none}}
 .brk-card{max-width:460px;width:100%;text-align:center;color:#4a2418}
 .brk-card h2{font:800 34px Rubik,sans-serif;color:#e2457a;margin:14px 0 4px}
 #brk-p{margin:0;font-size:17px}
@@ -621,6 +638,18 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
 </section>
 </main>
 
+<div id="tpk" role="dialog" aria-modal="true" aria-labelledby="tpk-t" hidden>
+  <div class="tpk-card">
+    <h2 id="tpk-t">כמה זמן נרצה לזלול עוגיות כפל?</h2>
+    <p class="note">מזיזים את הציר ובוחרים זמן תרגול. כשהזמן נגמר, העוגיות נכנסות לתנור להפסקה.</p>
+    <div class="tpk-big"><span id="tpk-n">10</span><small>דקות</small></div>
+    <div class="tpk-jar" id="tpk-jar" aria-hidden="true"></div>
+    <input type="range" id="tpk-r" min="3" max="15" step="1" value="10" aria-label="זמן תרגול בדקות">
+    <div class="tpk-ends"><span>3 דקות</span><span>15 דקות</span></div>
+    <button class="btn main tpk-go" id="tpk-go">יאללה לזלול!</button>
+    <button id="tpk-no">בלי שעון הפעם</button>
+  </div>
+</div>
 <div id="brk" role="dialog" aria-modal="true" aria-labelledby="brk-t" hidden>
   <div class="brk-card">
     <div class="oven" aria-hidden="true"><div class="oven-top"><i></i><i></i><i></i></div><div class="oven-win"><span class="ck" style="--s:34px;animation:none"></span><span class="ck" style="--s:34px;animation:none"></span><span class="ck" style="--s:34px;animation:none"></span></div><div class="oven-glow"></div></div>
@@ -873,7 +902,7 @@ function prSetup(){$('#pr-move').hidden=!S.profile;if(S.profile)$('#pr-mwa').hre
 $('#pr-roster').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#pr-roster button').forEach(x=>x.classList.toggle('on',x===b));$('#pr-name').value=S.cls.r[+b.dataset.i]};
 $('#pr-save').onclick=()=>{const name=str($('#pr-name').value,24),pe=str($('#pr-pe').value,80);
   if(!name){msg('#pr-err','מה השם?');return}if(!prG){msg('#pr-err','בחרו איך לפנות: בת או בן');return}if(pe&&!okMail(pe)){msg('#pr-err','כתובת המייל לא נראית תקינה');return}
-  S.profile={name,g:prG,pe};save();applyG();go('home')};
+  const first=!S.profile;S.profile={name,g:prG,pe};save();applyG();go('home');if(first)tpkShow()};
 $('#pr-mcopy').onclick=()=>copyText(exportLink(),$('#pr-mcopy'));
 $('#pr-unlink').onclick=()=>{S.cls=null;save();prSetup()};
 
@@ -1312,6 +1341,16 @@ $('#tm-plus').onclick=()=>{S.tmMin=Math.min(15,S.tmMin+1);save();tmUI()};
 $('#tm-minus').onclick=()=>{S.tmMin=Math.max(3,S.tmMin-1);save();tmUI()};
 $('#tm-go').onclick=()=>{TM.on=true;TM.left=S.tmMin*60;TM.last=false;TM.asked=false;TM.jar0=S.jar;tmUI();audio();tone([660,880],.12,.08,'sine')};
 $('#tm-stop').onclick=()=>tmStop();
+function tpkDraw(){const n=S.tmMin;$('#tpk-n').textContent=n;$('#tpk-r').value=n;$('#tpk-r').setAttribute('aria-valuetext',n+' דקות');
+  const j=$('#tpk-jar');while(j.children.length>n)j.lastChild.remove();while(j.children.length<n)j.appendChild(document.createElement('span'))}
+function tpkClose(){$('#tpk').hidden=true;document.removeEventListener('keydown',tpkKey,true)}
+function tpkKey(e){if(e.key==='Escape'){e.preventDefault();tpkClose()}}
+function tpkShow(){if(TM.on||!S.profile||(S.brk&&S.brk>Date.now())||!$('#pinfo').hidden)return;
+  const name=NM();$('#tpk-t').textContent=(name?name+', ':'')+'כמה זמן נרצה לזלול עוגיות כפל?';
+  tpkDraw();$('#tpk').hidden=false;document.addEventListener('keydown',tpkKey,true);setTimeout(()=>{try{$('#tpk-r').focus()}catch(x){}},50)}
+$('#tpk-r').oninput=()=>{const v=+$('#tpk-r').value;if(v!==S.tmMin){S.tmMin=v;save();tpkDraw();tmUI();try{tone([520+v*20],.05,.04,'sine')}catch(x){}}};
+$('#tpk-go').onclick=()=>{tpkClose();go('home');$('#tm-go').click()};
+$('#tpk-no').onclick=()=>tpkClose();
 setInterval(()=>{if(!TM.on||document.hidden||$('#ask').classList.contains('show')||$('#pop').classList.contains('show'))return;
   TM.left--;tmUI();
   if(TM.left<=0)tmEnd();
@@ -1344,13 +1383,13 @@ function clink(){const a=S.mute?null:ac;if(!a)return;try{const t=a.currentTime;
     g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(v,t+d+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d+.32);o.connect(g).connect(a.destination);o.start(t+d);o.stop(t+d+.35)})}catch(x){}}
 function musicFade(sec){const a=ac,s=MUS.src,g=MUS.g;if(!a||!s||!g)return;sec=sec||2.2;try{g.gain.cancelScheduledValues(a.currentTime);g.gain.setValueAtTime(g.gain.value,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+sec);s.stop(a.currentTime+sec+.05)}catch(x){}MUS.src=null}
 let helloT=0;
-function helloClose(){clearTimeout(helloT);const h=$('#pinfo');if(h.hidden)return;h.hidden=true;document.removeEventListener('keydown',helloKey,true)}
+function helloClose(){clearTimeout(helloT);const h=$('#pinfo');if(h.hidden)return;h.hidden=true;document.removeEventListener('keydown',helloKey,true);if(!h.classList.contains('manual'))tpkShow()}
 function helloKey(e){if(e.key==='Escape'){e.preventDefault();helloClose()}}
 function hello(manual){if(S.helloSeen&&!manual)return;if(!S.helloSeen){S.helloSeen=Date.now();save()}const h=$('#pinfo');h.hidden=false;h.classList.toggle('manual',!!manual);
   $('#hello-x').onclick=helloClose;h.onclick=e=>{if(e.target===h)helloClose()};document.addEventListener('keydown',helloKey,true);
   clearTimeout(helloT);if(!manual)helloT=setTimeout(helloClose,40000);setTimeout(()=>{try{$('#hello-x').focus()}catch(x){}},50)}
 $('#pinfo-btn').onclick=()=>hello(true);
-function intro(){const el=$('#intro'),cv=$('#i-cv');if(!el||!cv){hello();return}
+function intro(){const el=$('#intro'),cv=$('#i-cv');if(!el||!cv){hello();tpkShow();return}
   fetch('/music/intro.m4a').then(r=>r.ok?r.arrayBuffer():null).then(b=>{MUS.ab=b}).catch(()=>{});const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
   const C=12,O=2,hs=S.jar|0,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const F={'0':'7555 7','1':'2622 7','2':'7174 7','3':'7171 7','4':'5571 1','5':'7471 7','6':'7475 7','7':'7111 1','8':'7575 7','9':'7571 7',
@@ -1463,7 +1502,7 @@ function intro(){const el=$('#intro'),cv=$('#i-cv');if(!el||!cv){hello();return}
     closed=true;
     const a=MUS.src?null:audio();if(a){try{const t=a.currentTime;[523,659,784,1047,784,1047].forEach((f,i)=>{const o=a.createOscillator(),v=a.createGain(),s=t+i*.075;o.type='square';o.frequency.value=f;v.gain.setValueAtTime(.0001,s);v.gain.linearRampToValueAtTime(.06,s+.01);v.gain.exponentialRampToValueAtTime(.0001,s+.12);o.connect(v).connect(a.destination);o.start(s);o.stop(s+.13)})}catch(x){}}
     musicFade();el.classList.add('out');document.removeEventListener('keydown',start,true);
-    setTimeout(()=>{cancelAnimationFrame(raf);el.remove();hello();const f=$('#ask.show #ask-stay')||$('#pr-name:not([hidden])');if(f&&!X.active)try{f.focus()}catch(x){}},reduce?0:460);
+    setTimeout(()=>{cancelAnimationFrame(raf);el.remove();hello();tpkShow();const f=$('#ask.show #ask-stay')||$('#pr-name:not([hidden])');if(f&&!X.active)try{f.focus()}catch(x){}},reduce?0:460);
     if(e){e.preventDefault();e.stopPropagation()}};
   el.addEventListener('click',start);document.addEventListener('keydown',start,true);el.focus()}
 
