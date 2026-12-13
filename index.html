@@ -263,7 +263,6 @@ background:repeating-linear-gradient(90deg,#e2457a 0 7px,#c93266 7px 9px,#ee6b96
 #tpk-r{width:100%;height:36px;accent-color:var(--pink);margin:6px 0 0;cursor:pointer}
 .tpk-ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);font-weight:700}
 .tpk-go{width:100%;margin-top:16px;font-size:21px;padding:14px}
-#tpk-no{background:none;border:0;color:var(--soft);text-decoration:underline;font:inherit;font-size:15px;margin-top:12px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.tpk-jar span{animation:none}}
 .brk-card{max-width:460px;width:100%;text-align:center;color:#4a2418}
 .brk-card h2{font:800 34px Rubik,sans-serif;color:#e2457a;margin:14px 0 4px}
@@ -417,6 +416,9 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
     <div class="tm-brk">
       <label class="consent"><input type="checkbox" id="brk-on"><span><b>הפסקה אחרי התרגול:</b> כשהשעון נגמר, המשחק "אופה עוגיות בתנור" ונפתח שוב רק אחרי הפסקה קצרה, כדי לרענן את הריכוז.</span></label>
       <div class="chips" id="brk-min"></div>
+    </div>
+    <div class="tm-brk">
+      <label class="consent"><input type="checkbox" id="tpk-off"><span><b>למבוגרים: בלי מסך בחירת זמן.</b> כברירת מחדל הילד.ה בוחר.ת זמן תרגול בכל כניסה. כדאי לסמן כשמבוגר יושב ליד, או בכיתה כשהמורה קובע.ת את הזמן.</span></label>
     </div>
   </div>
   <div class="card" style="margin-top:14px">
@@ -647,7 +649,6 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
     <input type="range" id="tpk-r" min="3" max="15" step="1" value="10" aria-label="זמן תרגול בדקות">
     <div class="tpk-ends"><span>3 דקות</span><span>15 דקות</span></div>
     <button class="btn main tpk-go" id="tpk-go">יאללה לזלול!</button>
-    <button id="tpk-no">בלי שעון הפעם</button>
   </div>
 </div>
 <div id="brk" role="dialog" aria-modal="true" aria-labelledby="brk-t" hidden>
@@ -1344,13 +1345,13 @@ $('#tm-stop').onclick=()=>tmStop();
 function tpkDraw(){const n=S.tmMin;$('#tpk-n').textContent=n;$('#tpk-r').value=n;$('#tpk-r').setAttribute('aria-valuetext',n+' דקות');
   const j=$('#tpk-jar');while(j.children.length>n)j.lastChild.remove();while(j.children.length<n)j.appendChild(document.createElement('span'))}
 function tpkClose(){$('#tpk').hidden=true;document.removeEventListener('keydown',tpkKey,true)}
-function tpkKey(e){if(e.key==='Escape'){e.preventDefault();tpkClose()}}
-function tpkShow(){if(TM.on||!S.profile||(S.brk&&S.brk>Date.now())||!$('#pinfo').hidden)return;
+function tpkKey(e){if(e.key==='Escape')e.preventDefault()}
+function tpkShow(){if(S.tpkOff||TM.on||!S.profile||(S.brk&&S.brk>Date.now())||!$('#pinfo').hidden)return;
   const name=NM();$('#tpk-t').textContent=(name?name+', ':'')+'כמה זמן נרצה לזלול עוגיות כפל?';
   tpkDraw();$('#tpk').hidden=false;document.addEventListener('keydown',tpkKey,true);setTimeout(()=>{try{$('#tpk-r').focus()}catch(x){}},50)}
 $('#tpk-r').oninput=()=>{const v=+$('#tpk-r').value;if(v!==S.tmMin){S.tmMin=v;save();tpkDraw();tmUI();try{tone([520+v*20],.05,.04,'sine')}catch(x){}}};
 $('#tpk-go').onclick=()=>{tpkClose();go('home');$('#tm-go').click()};
-$('#tpk-no').onclick=()=>tpkClose();
+$('#tpk-off').checked=!!S.tpkOff;$('#tpk-off').onchange=()=>{S.tpkOff=$('#tpk-off').checked;save()};
 setInterval(()=>{if(!TM.on||document.hidden||$('#ask').classList.contains('show')||$('#pop').classList.contains('show'))return;
   TM.left--;tmUI();
   if(TM.left<=0)tmEnd();
