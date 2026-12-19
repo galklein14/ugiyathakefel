@@ -288,6 +288,8 @@ background:repeating-linear-gradient(90deg,#e2457a 0 7px,#c93266 7px 9px,#ee6b96
 .vrow{display:flex;gap:8px;margin:8px 0}
 .vcode{flex:1;min-width:0;height:52px;font:800 24px Rubik,sans-serif;letter-spacing:.3em;text-align:center;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);direction:ltr}
 .box{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:16px 0}
+.backpick{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;margin:0 0 6px;border-radius:999px;background:var(--card);border:2px solid var(--line);color:var(--ink);font:700 15px Rubik,sans-serif;text-decoration:none}
+.backpick:hover{border-color:var(--pink);color:var(--pink)}
 /* support */
 .supbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--pink);color:var(--pink);background:var(--card);font:600 15px Rubik,sans-serif;text-decoration:none;white-space:nowrap}
 .supbtn:hover{background:var(--pink);color:#fff}
@@ -420,6 +422,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
 </section>
 
 <section id="s-home" class="screen" hidden>
+  <a class="backpick" href="/">◀ חזרה לבחירת משחק</a>
   <h2 id="hello">מה משחקים היום?</h2>
   <p class="sub">כל תשובה נכונה אופה עוגייה לצנצנת. לוח הכפל מחכה מאחורי הווילון הוורוד בצד שמאל.</p>
   <div class="modes">
@@ -730,6 +733,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px 56
   <p class="supline">המשחק חינמי ובלי פרסומות. אהבתם? <a class="supbtn" href="https://links.payboxapp.com/XXm4AqIhx8b" target="_blank" rel="noopener noreferrer"><span class="ck" style="--s:20px;animation:none"></span>תמיכה במשחק בפייבוקס</a></p>
   <button class="linkbtn" data-go="teacher">אזור המורה: יצירת קישור לכיתה</button>
   <a class="linkbtn" href="/giborim/">חדש: גיבורי הכפל, הכנה למבחן של כיתה ג׳</a>
+  <a class="linkbtn" href="/">חזרה לבחירת משחק</a>
   <span>בס״ד · © 2026 גל קליין · <bdi dir="ltr">Kleinzmer</bdi> · עוגיית הכפל · כל הזכויות שמורות · <a href="/privacy.html">מדיניות פרטיות</a></span>
   <span>ליצירת קשר: <a href="mailto:ugiyat.hakefel@gmail.com" dir="ltr">ugiyat.hakefel@gmail.com</a></span>
 </footer>

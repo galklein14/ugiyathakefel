@@ -105,6 +105,7 @@ input[type=range]{width:100%;height:40px;accent-color:var(--coral)}
   </div>
   <section class="card" id="st-who">
     <h3>מי הגיבור.ה היום?</h3>
+    <p class="clsline" id="st-cls" hidden></p><div id="st-rw" hidden><div class="field" style="margin-bottom:4px">מי אני? בוחרים את השם מהרשימה</div><div class="roster" id="st-roster"></div></div>
     <label class="field">שם<input type="text" id="st-name" maxlength="20" autocomplete="off"></label>
     <div class="field">איך לפנות אליי?<div class="chips" id="st-g"><button data-g="f">גיבורה (לשון נקבה)</button><button data-g="m">גיבור (לשון זכר)</button></div></div>
   </section>
@@ -168,6 +169,7 @@ table.stt th{color:var(--soft);font-weight:700}
       </ul>
       <h3 style="font-size:19px;margin-top:12px">התקדמות לפי נושא</h3>
       <table class="stt"><thead><tr><th>נושא</th><th>שאלות</th><th>הצליחו</th><th>רמזים</th></tr></thead><tbody id="stt"></tbody></table>
+      <button class="linkb" id="p-teach">אזור המורה: קישור לכיתה</button><br>
       <button class="linkb" id="reset">איפוס ההתקדמות והשם</button>
     </div>
   </details>
@@ -340,6 +342,79 @@ table.stt th{color:var(--soft);font-weight:700}
   <section class="card"><h3>עכשיו הפסקה אמיתית</h3><p style="margin:0">לשתות מים, לזוז, לצאת לאוויר. המוח ממשיך לעבד את מה שתרגלנו גם בזמן ההפסקה.</p></section>
   <button class="btn main go" id="e-new">אימון חדש</button>
 </main>
+
+<main id="s-teach" class="screen screen-x" hidden>
+  <div class="hero-band"><div><h2>אזור המורה</h2><p>גיבורי הכפל בנוי לפי דף החזרה למבחן של כיתה ג׳. כאן יוצרים קישור לכיתה, ומוצאים רעיונות לשימוש בכיתה.</p></div><div id="tc-hero"></div></div>
+  <section class="card">
+    <h3>מה מתרגלים</h3>
+    <ul class="tlist">
+      <li><b>תחנה 1, מספרים עד 10,000:</b> קריאה וכתיבה במילים, ערך הספרה, סדרות, ישר המספרים, השלמת חסר.</li>
+      <li><b>תחנה 2, חשבון ובעיות:</b> חיבור וחיסור במאונך, סדר פעולות, כפל וחילוק, בעיות מילוליות בשלבים.</li>
+      <li><b>תחנה 3, זוויות:</b> ישרה, חדה וקהה, זוויות בשעון ובחפצים, מרובעים, מדידה בסרגל.</li>
+      <li><b>תחנה 4, פירוק מספרים:</b> פירוק סטנדרטי ולא סטנדרטי, בטבלה ובקוביות.</li>
+      <li><b>מבחן גיבורים:</b> 10 שאלות מעורבות מכל התחנות, טוב לסיום שבוע.</li>
+    </ul>
+    <p class="tnote">המשחק מותאם גם לתלמידים שהקשב שלהם צריך מסגרת: שאלה אחת על המסך, רמזים במדרגות, משימות של 5 שאלות והפסקת נשימה קצרה אחרי כל משימה.</p>
+  </section>
+  <section class="card">
+    <h3>קישור לכיתה</h3>
+    <p class="tnote" style="margin-top:0">ממלאים את פרטי הכיתה ומקבלים קישור לשלוח להורים. תלמיד שנכנס מהקישור בוחר את שמו מהרשימה, בלי להקליד.</p>
+    <div class="tgrid">
+      <label class="field">שם המורה<input type="text" id="tc-t" maxlength="40"></label>
+      <label class="field">שם הכיתה<input type="text" id="tc-c" maxlength="30" placeholder="למשל ג׳2"></label>
+      <label class="field">בית הספר<input type="text" id="tc-s" maxlength="50"></label>
+      <label class="field">עיר<input type="text" id="tc-y" maxlength="30"></label>
+    </div>
+    <label class="field">רשימת התלמידים <small class="tnote">שם אחד בכל שורה. מומלץ שם פרטי ואות ראשונה של שם המשפחה בלבד: הרשימה נשמרת בתוך הקישור ובמכשיר של התלמיד, ולא נשלחת אלינו.</small><textarea id="tc-r" rows="6"></textarea></label>
+    <p class="err" id="tc-err"></p>
+    <button class="btn main go" id="tc-make">יצירת קישור לכיתה</button>
+    <div id="tc-out" hidden>
+      <label class="field">הקישור לכיתה<input type="text" id="tc-link" readonly dir="ltr"></label>
+      <div class="tact"><button class="btn main" id="tc-copy">העתקת הקישור</button><a class="btn" id="tc-wa" target="_blank" rel="noopener">שליחה בוואטסאפ</a></div>
+      <p class="tnote">כדאי לפתוח את הקישור פעם אחת בעצמכם לבדיקה.</p>
+    </div>
+  </section>
+  <section class="card">
+    <h3>רעיונות לכיתה</h3>
+    <ul class="tlist">
+      <li>10 דקות ביום עדיפות על שעה אחת בשבוע. את זמן האימון בוחרים בכניסה.</li>
+      <li>על המקרן: "מבחן גיבורים" יחד, כשהכיתה מצביעה על התשובה לפני שלוחצים.</li>
+      <li>במפה מופיעה המלצה לתרגל שוב תחנה שהצלחה בה הייתה 70% ומטה. אפשר לבקש מהתלמידים לספר לכם מה הומלץ להם.</li>
+    </ul>
+  </section>
+  <section class="card supcard">
+    <p style="margin:0">המשחק חינמי לכל הכיתות ובלי פרסומות. אם הוא עוזר לכם, אפשר לתמוך בו:</p>
+    <a class="supbtn" href="https://links.payboxapp.com/XXm4AqIhx8b" target="_blank" rel="noopener noreferrer">♥ תמיכה במשחק בפייבוקס</a>
+  </section>
+  <button class="btn go" id="tc-back">חזרה למשחק</button>
+</main>
+<footer id="foot">
+  <p class="supline">המשחק חינמי ובלי פרסומות. אהבתם? <a class="supbtn" href="https://links.payboxapp.com/XXm4AqIhx8b" target="_blank" rel="noopener noreferrer">♥ תמיכה במשחק בפייבוקס</a></p>
+  <button class="flink" id="f-teach">אזור המורה: קישור לכיתה ורעיונות לשיעור</button>
+  <a class="flink" href="/">חזרה לבחירת משחק</a>
+  <span>בס״ד · © 2026 גל קליין · <bdi dir="ltr">Kleinzmer</bdi> · גיבורי הכפל · <a href="/privacy.html">מדיניות פרטיות</a></span>
+  <span>ליצירת קשר: <a href="mailto:ugiyat.hakefel@gmail.com" dir="ltr">ugiyat.hakefel@gmail.com</a></span>
+</footer>
+<style>
+.tlist{margin:0;padding-inline-start:20px;display:grid;gap:6px;line-height:1.5}
+.tnote{color:var(--soft);font-size:15px;font-weight:600;line-height:1.5}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 12px}
+#s-teach textarea,#tc-link{font:inherit;font-size:17px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.tact{display:flex;gap:10px;flex-wrap:wrap}.tact .btn{flex:1;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.supcard{display:grid;gap:10px;justify-items:center;text-align:center}
+.supbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--coral);color:var(--coral);background:var(--card);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
+.supbtn:hover{background:var(--coral);color:#fff}
+#foot{max-width:760px;margin:0 auto;padding:10px 16px 34px;display:grid;gap:8px;justify-items:center;text-align:center;color:var(--soft);font-size:13px}
+#foot a{color:var(--blue)}#foot a.supbtn{color:var(--coral)}#foot a.supbtn:hover{color:#fff}
+.supline{margin:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:15px}
+.flink{background:none;border:0;color:var(--blue);text-decoration:underline;font-weight:700;font-size:15px;min-height:40px;padding:6px}
+.roster{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.roster button{border:2px solid var(--line);background:var(--tint);color:var(--ink);border-radius:99px;padding:8px 14px;font-weight:700;min-height:44px}
+.roster button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.clsline{background:var(--tint);border-radius:12px;padding:8px 12px;font-weight:700;margin:0 0 10px}
+:root[data-theme=dark] #foot a:not(.supbtn),:root[data-theme=dark] .flink{color:var(--sun)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #foot a:not(.supbtn),:root:not([data-theme=light]) .flink{color:var(--sun)}}
+</style>
 
 <style>
 #idle{position:fixed;inset:0;z-index:20;background:rgba(15,22,48,.6);display:grid;place-items:center;padding:16px}
@@ -781,7 +856,7 @@ var ICON={1:'<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="4" y="12" widt
 function genById(id){for(var i=0;i<GENS.length;i++)if(GENS[i].id===id)return GENS[i]}
 
 /* ---------- screens ---------- */
-function show(id){$$('.screen-x').forEach(function(s){s.hidden=s.id!==id});$('#tm-txt').hidden=id==='s-q';$('#tm-pill').title=id==='s-q'?'שעון האימון':'זמן אימון שנשאר';$('#pad-tab').hidden=id!=='s-q'||!$('#pad').hidden;if(id!=='s-q')$('#pad').hidden=true;window.scrollTo(0,0);$('#tm-pill').hidden=!TM.on}
+function show(id){$$('.screen-x').forEach(function(s){s.hidden=s.id!==id});var ft=$('#foot');if(ft)ft.hidden=id==='s-q'||id==='s-done';$('#tm-txt').hidden=id==='s-q';$('#tm-pill').title=id==='s-q'?'שעון האימון':'זמן אימון שנשאר';$('#pad-tab').hidden=id!=='s-q'||!$('#pad').hidden;if(id!=='s-q')$('#pad').hidden=true;window.scrollTo(0,0);$('#tm-pill').hidden=!TM.on}
 var TM={on:false,left:0,total:0,over:false};
 function fmtT(s){s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function tmUI(){$('#tm-txt').textContent=fmtT(TM.left);$('#ring-c').setAttribute('stroke-dashoffset',String(56.5*(1-TM.left/Math.max(1,TM.total))));$('#tm-pill').hidden=!TM.on}
@@ -789,6 +864,9 @@ function tmUI(){$('#tm-txt').textContent=fmtT(TM.left);$('#ring-c').setAttribute
 /* start screen */
 var gSel=S.g||null;
 function startUI(){$('#st-hero').innerHTML=hero(S.g||'f');$('#st-who').hidden=!!S.name;$('#st-name').value=S.name||'';
+  var C=S.cls;$('#st-cls').hidden=!C;if(C)$('#st-cls').textContent=clsLine(C)+(C.t?' · המורה: '+C.t:'');
+  var R=C&&C.r&&C.r.length?C.r:[];$('#st-rw').hidden=!R.length;$('#st-roster').innerHTML=R.map(function(n){return '<button type="button">'+esc(n)+'</button>'}).join('');
+  $$('#st-roster button').forEach(function(b){b.onclick=function(){$('#st-name').value=b.textContent;$$('#st-roster button').forEach(function(x){x.classList.toggle('on',x===b)});$('#st-err').textContent=''}});
   $$('#st-g button').forEach(function(b){b.classList.toggle('on',b.dataset.g===gSel)});
   $('#st-q').textContent=S.name?S.name+', כמה זמן נתאמן היום?':'כמה זמן נתאמן היום?';
   $('#st-r').value=S.min;$('#st-min').textContent=S.min;$('#st-err').textContent='';$('#stars').textContent=S.stars;
@@ -1035,7 +1113,8 @@ $('#av-open').onclick=function(){avUI();show('s-av')};
 function heroIntro(done){var el=$('#hi'),cv=$('#hi-cv');if(!el||!cv){done();return}
   var g=cv.getContext('2d'),W=160,H=120,reduce=false;try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
   var A=S.av||{};function c(k){return PAL[k][A[k]||0]}
-  var girl=S.g!=='m',FLY=2300,t0=performance.now(),raf=0,ended=false,shown=false;
+  var girl=S.g!=='m',FLY=2300,t0=performance.now(),raf=0,ended=false,shown=false,fanOn=false;
+  if(!S.mute){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='running')fanOn=fanfare(false)}catch(e){}}
   var stars=[],city=[],i,x=0;for(i=0;i<70;i++)stars.push([Math.floor(Math.random()*W),Math.floor(Math.random()*78),Math.random()]);
   while(x<W){var w=7+Math.floor(Math.random()*13),h=12+Math.floor(Math.random()*26);city.push([x,w,h,Math.random()]);x+=w+1}
   function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
@@ -1076,12 +1155,64 @@ function heroIntro(done){var el=$('#hi'),cv=$('#hi-cv');if(!el||!cv){done();retu
     if(hit){g.save();g.globalAlpha=1-(T-FLY)/380;rect(0,0,W,H,'#ffffff');g.restore()}
     if(T>=FLY+250&&!shown){shown=true;$('#hi-logo').classList.add('on');$('#hi-start').classList.add('on');try{$('#hi-start').focus({preventScroll:true})}catch(x){}}
     if(!ended&&!reduce)raf=requestAnimationFrame(frame)}
-  function finish(){if(ended)return;ended=true;cancelAnimationFrame(raf);el.classList.add('out');tone([523,659,784,1047],.12,.07);setTimeout(function(){el.remove();done()},460)}
+  function finish(){if(ended)return;ended=true;cancelAnimationFrame(raf);el.classList.add('out');wake(true);setTimeout(function(){el.remove();done()},460)}
   function act(ev){if(ev&&ev.type==='keydown'&&!/Enter| |Spacebar/.test(ev.key))return;if(ev&&ev.preventDefault&&ev.type==='keydown')ev.preventDefault();
-    if(!shown){t0=performance.now()-FLY-260;if(reduce)frame(0);return}finish()}
+    if(!shown){var early=performance.now()-t0<FLY;t0=performance.now()-FLY-260;if(reduce)frame(0);if(fanOn){if(early)fanfare(true)}else wake(true);return}finish()}
+  function wake(late){if(fanOn||S.mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var go=function(){if(!fanOn)fanOn=fanfare(late)};if(ac.state==='running')go();else ac.resume().then(go).catch(function(){})}catch(e){}}
   el.addEventListener('click',act);el.addEventListener('keydown',act);
   try{el.focus({preventScroll:true})}catch(x){}
   raf=requestAnimationFrame(frame);if(reduce)frame(0)}
+/* ---------- superhero brass fanfare (intro only) ---------- */
+var FAN=null;
+function fanfare(fromImpact){if(S.mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')return false;
+  if(FAN){try{FAN.gain.setValueAtTime(FAN.gain.value,ac.currentTime);FAN.gain.linearRampToValueAtTime(0,ac.currentTime+.05);var old=FAN;setTimeout(function(){try{old.disconnect()}catch(e){}},120)}catch(e){}}
+  var M=ac.createGain();M.gain.value=.55;var comp=ac.createDynamicsCompressor();M.connect(comp).connect(ac.destination);FAN=M;
+  var off=fromImpact?2.3:0,T0=ac.currentTime+.05-off;
+  function nf(n){return 440*Math.pow(2,(n-69)/12)}
+  var NM={C:0,D:2,E:4,F:5,G:7,A:9,B:11};function mid(s){var m=s.match(/^([A-G])(b|#)?(\d)$/);return 12*(+m[3]+1)+NM[m[1]]+(m[2]==='b'?-1:m[2]==='#'?1:0)}
+  function brass(note,t,d,v,bright){var s=T0+t;if(s+d<ac.currentTime)return;s=Math.max(s,ac.currentTime);var f=nf(mid(note)),g=ac.createGain(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.Q.value=1.2;
+    var br=bright||1;lp.frequency.setValueAtTime(f*1.2,s);lp.frequency.linearRampToValueAtTime(Math.min(9000,f*(5+3*br)),s+.06);lp.frequency.linearRampToValueAtTime(Math.min(7000,f*(3.2+2*br)),s+.25);
+    g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(v,s+.035);g.gain.linearRampToValueAtTime(v*.8,s+.12);g.gain.setValueAtTime(v*.8,s+Math.max(.13,d-.08));g.gain.exponentialRampToValueAtTime(.0001,s+d+.12);
+    [-6,6].forEach(function(dt){var o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;if(d>.4){var lf=ac.createOscillator(),lg=ac.createGain();lf.frequency.value=5.2;lg.gain.setValueAtTime(0,s);lg.gain.linearRampToValueAtTime(9,s+d);lf.connect(lg).connect(o.detune);lf.start(s);lf.stop(s+d+.15)}o.connect(lp);o.start(s);o.stop(s+d+.15)});
+    lp.connect(g).connect(M)}
+  function timp(note,t,v){var s=Math.max(T0+t,ac.currentTime),f=nf(mid(note)),o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f*1.5,s);o.frequency.exponentialRampToValueAtTime(f,s+.08);
+    g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+1.1);o.connect(g).connect(M);o.start(s);o.stop(s+1.2)}
+  function crash(t,v){var s=Math.max(T0+t,ac.currentTime),n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;
+    var src=ac.createBufferSource(),hp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;hp.type='highpass';hp.frequency.value=4500;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+1.9);src.connect(hp).connect(g).connect(M);src.start(s)}
+  if(!fromImpact){
+    for(var r=0;r<10;r++)timp('F2',.05+r*.1,.05+r*.012);
+    ['F4','F4','F4'].forEach(function(n,i){brass(n,.1+i*.12,.11,.13,1.3)});
+    brass('Bb4',.46,.5,.15,1.2);brass('D4',.46,.5,.08);brass('Bb2',.46,.55,.1);brass('F3',.46,.55,.08);timp('Bb1',.46,.5);
+    brass('F5',1.0,.42,.14,1.2);brass('D5',1.0,.42,.08);brass('Bb3',1.0,.45,.08);timp('F2',1.0,.4);
+    ['Eb5','D5','Eb5'].forEach(function(n,i){brass(n,1.5+i*.13,.12,.12,1.2)});
+    brass('F5',1.9,.36,.13,1.4);brass('A4',1.9,.36,.07);brass('C3',1.9,.38,.09);
+    for(var q=0;q<6;q++)timp('F2',1.9+q*.06,.12+q*.04)}
+  ['Bb2','F3','Bb3','D4','F4','Bb4','D5','F5'].forEach(function(n,i){brass(n,2.3,1.35,i>4?.12:.08,i>5?1.5:1)});
+  timp('Bb1',2.3,.9);crash(2.3,.22);
+  ['F5','G5','A5'].forEach(function(n,i){brass(n,3.0+i*.1,.09,.1,1.4)});brass('Bb5',3.3,.7,.13,1.6);brass('D5',3.3,.7,.08);brass('F4',3.3,.7,.07);brass('Bb2',3.3,.75,.1);timp('Bb1',3.3,.6);crash(3.3,.1);
+  return true}catch(e){return false}}
+/* ---------- teacher area & class link ---------- */
+var B32='abcdefghijklmnopqrstuvwxyz234567';
+function b32e(bytes){var bits=0,val=0,out='';for(var i=0;i<bytes.length;i++){val=(val<<8)|bytes[i];bits+=8;while(bits>=5){out+=B32[(val>>>(bits-5))&31];bits-=5}val&=(1<<bits)-1}if(bits>0)out+=B32[(val<<(5-bits))&31];return out}
+function b32d(str){var bits=0,val=0,out=[];for(var i=0;i<str.length;i++){var k=B32.indexOf(str[i]);if(k<0)throw new Error('bad');val=(val<<5)|k;bits+=5;if(bits>=8){out.push((val>>>(bits-8))&255);bits-=8;val&=(1<<bits)-1}}return new Uint8Array(out)}
+function cstr(x,n){return String(x==null?'':x).replace(/\s+/g,' ').trim().slice(0,n)}
+function cleanCls(o){if(!o||typeof o!=='object')return null;var c={t:cstr(o.t,40),c:cstr(o.c,30),s:cstr(o.s,50),y:cstr(o.y,30),r:Array.isArray(o.r)?o.r.map(function(n){return cstr(n,24)}).filter(Boolean).slice(0,60):[]};return c.c?c:null}
+function clsLine(c){return [c.c&&'כיתה '+c.c,c.s,c.y].filter(Boolean).join(' · ')}
+function readCls(){var h=location.hash.replace(/^#/,'');
+  if(/^(hc|kc)[a-z2-7]{8,}$/.test(h)){try{var c=cleanCls(JSON.parse(new TextDecoder().decode(b32d(h.slice(2)))));if(c){var changed=JSON.stringify(c)!==JSON.stringify(S.cls);S.cls=c;if(changed&&c.r.length&&S.name&&c.r.indexOf(S.name)<0){S.name='';}save()}}catch(e){}
+    try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  if(!S.cls){try{var kc=cleanCls((JSON.parse(localStorage.getItem('kefel-bakery-v1')||'{}')||{}).cls);if(kc){S.cls=kc;save()}}catch(e){}}}
+var backTo='s-start';
+function openTeach(){backTo=TM.on?'s-map':'s-start';var d=S.tdraft||{};$('#tc-hero').innerHTML=hero(S.g||'f');
+  $('#tc-t').value=d.t||'';$('#tc-c').value=d.c||'';$('#tc-s').value=d.s||'';$('#tc-y').value=d.y||'';$('#tc-r').value=(d.r||[]).join('\n');$('#tc-out').hidden=true;$('#tc-err').textContent='';show('s-teach')}
+$('#f-teach').onclick=openTeach;$('#p-teach').onclick=openTeach;
+$('#tc-back').onclick=function(){if(backTo==='s-map'){mapUI();show('s-map')}else{startUI();show('s-start')}};
+$('#tc-make').onclick=function(){var cfg={t:cstr($('#tc-t').value,40),c:cstr($('#tc-c').value,30),s:cstr($('#tc-s').value,50),y:cstr($('#tc-y').value,30),r:$('#tc-r').value.split(/\n+/).map(function(n){return cstr(n,24)}).filter(Boolean).slice(0,60)};
+  if(!cfg.c){$('#tc-err').textContent='צריך למלא את שם הכיתה';return}$('#tc-err').textContent='';S.tdraft=cfg;save();
+  var link=location.origin+'/giborim/#hc'+b32e(new TextEncoder().encode(JSON.stringify(cfg)));
+  $('#tc-link').value=link;$('#tc-wa').href='https://wa.me/?text='+encodeURIComponent('גיבורי הכפל, אימון למבחן של '+(cfg.c?'כיתה '+cfg.c:'הכיתה')+(cfg.s?' · '+cfg.s:'')+': '+link);$('#tc-out').hidden=false;try{$('#tc-link').focus();$('#tc-link').select()}catch(e){}};
+$('#tc-copy').onclick=function(){var v=$('#tc-link').value,b=$('#tc-copy');function ok(){b.textContent='הועתק!';setTimeout(function(){b.textContent='העתקת הקישור'},1800)}
+  try{navigator.clipboard.writeText(v).then(ok,function(){$('#tc-link').select();document.execCommand('copy');ok()})}catch(e){$('#tc-link').select();try{document.execCommand('copy')}catch(x){}ok()}};
 /* ---------- usage log (anonymous, to the game's own sheet) ---------- */
 var API_URL='https://script.google.com/macros/s/AKfycbzYytebNm5sSnQLWxv8Jr5EV1qobzKlxTizAsu6cjd4REeSa7YGq_9iDPsSPHwGEOW9fQ/exec';
 if(!S.did){S.did=Math.random().toString(36).slice(2,10);save()}
@@ -1089,7 +1220,7 @@ function logEv(d){try{if(!API_URL||!/ugiyathakefel\.com$/.test(location.hostname
 /* boot */
 window.__G={GENS:GENS,S:S,words:words,TM:TM,only:function(id){var g=genById(id);M={st:g.st,n:1,done:0,q:[g],retry:[],stars:0,res:[]};nextQ()}};
 if(!S.name){try{var kp=(JSON.parse(localStorage.getItem('kefel-bakery-v1')||'{}')||{}).profile;if(kp&&kp.name){S.name=String(kp.name).slice(0,20);S.g=kp.g==='m'?'m':'f';gSel=S.g;save()}}catch(e){}}
-startUI();show('s-start');heroIntro(function(){var n=$('#st-name');if(n&&!S.name)n.focus()});
+readCls();startUI();show('s-start');heroIntro(function(){var n=$('#st-name');if(n&&!S.name)n.focus()});
 })();
 </script>
 </body>
