@@ -156,7 +156,8 @@ table.stt th{color:var(--soft);font-weight:700}
   <a class="backpick" href="/">◀ חזרה לבחירת משחק</a>
   <div class="map-head"><div><h2 id="map-t">לאיזו משימה יוצאים?</h2>
   <p class="sub">כל משימה היא 5 שאלות קצרות. אחרי כל משימה: הפסקת גיבורים קטנה.</p></div>
-  <button class="avbtn" id="av-open"><span id="av-mini"></span><span><b id="av-lbl">הגיבורה שלי</b><small>עיצוב הדמות. צבעים חדשים נפתחים עם כוכבי גבורה</small></span></button></div>
+  <button class="avbtn" id="av-open"><span id="av-mini"></span><span><b id="av-lbl">הגיבורה שלי</b><small id="av-sm">עיצוב הדמות. צבעים חדשים נפתחים עם כוכבי גבורה</small></span></button></div>
+  <p class="avmsg" id="av-msg" aria-live="polite" hidden></p>
   <div id="map-rec" hidden></div>
   <div class="stations" id="stations"></div>
   <details class="parents" id="parents">
@@ -302,6 +303,15 @@ table.stt th{color:var(--soft);font-weight:700}
 .avbtn{display:flex;align-items:center;gap:12px;width:100%;border:3px dashed var(--sun);background:#fff9e3;color:#3d2f00;border-radius:22px;padding:8px 14px;margin:0 0 14px;text-align:right}
 .avbtn b{display:block;font-size:19px}.avbtn small{font-size:14px;font-weight:700;opacity:.8}
 .avbtn svg{flex:none}
+.avbtn.locked{border-style:solid;border-color:var(--line);background:var(--tint);color:var(--soft)}
+.avbtn.open{border-style:solid;box-shadow:0 0 0 4px rgba(255,207,63,.35);animation:avglow 1.6s ease-in-out 3}
+@keyframes avglow{50%{box-shadow:0 0 0 9px rgba(255,207,63,.15)}}
+.avmsg{margin:0 0 12px;background:#fff9e3;color:#3d2f00;border:2px solid var(--sun);border-radius:16px;padding:10px 14px;font-weight:700;line-height:1.45}
+.av-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.av-head h2{margin:0}
+.avtm{background:var(--sun);color:#1b1f33;font-weight:800;border-radius:99px;padding:6px 14px;font-size:17px;font-variant-numeric:tabular-nums}
+.avtm.low{background:var(--coral);color:#fff}
+@media (prefers-reduced-motion:reduce){.avbtn.open{animation:none}}
 .map-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,32%);gap:12px;align-items:center;margin-bottom:14px}
 .map-head .sub{margin:0}
 .map-head .avbtn{margin:0;padding:6px 10px;gap:16px;border-radius:18px;line-height:1.25}
@@ -309,7 +319,7 @@ table.stt th{color:var(--soft);font-weight:700}
 @media(max-width:560px){.map-head{grid-template-columns:minmax(0,1fr)}}
 </style>
 <main id="s-av" class="screen screen-x" hidden>
-  <h2 id="av-t">הגיבורה שלי</h2>
+  <div class="av-head"><h2 id="av-t">הגיבורה שלי</h2><span class="avtm" id="av-tm" role="timer" aria-live="off"></span></div>
   <div class="av-wrap"><div id="av-prev"></div>
     <div><div class="chips" id="av-parts"></div><div class="sw" id="av-sw"></div><p id="av-stars"></p><p id="av-note" aria-live="polite"></p></div></div>
   <button class="btn main go" id="av-done">חזרה למפת המשימות</button>
@@ -917,7 +927,7 @@ var SES={stats:{},stars:0,missions:0};
 
 /* map */
 function mastery(st){var n=0,o=0;GENS.forEach(function(g){if(st==='mix'||g.st===st){var s=S.stats[g.id];if(s){n+=s.n;o+=s.ok}}});return n?Math.round(100*o/n):0}
-function mapUI(){$('#av-mini').innerHTML=hero(S.g,58);$('#av-lbl').textContent=T('הגיבורה שלי','הגיבור שלי');$('#map-t').textContent=(S.name?S.name+', ':'')+'לאיזו משימה יוצאים?';
+function mapUI(){$('#av-mini').innerHTML=hero(S.g,58);avBtnUI();$('#av-lbl').textContent=T('הגיבורה שלי','הגיבור שלי');$('#map-t').textContent=(S.name?S.name+', ':'')+'לאיזו משימה יוצאים?';
   var LP=S.lastPct||{},recs=[1,2,3,4].filter(function(k){return LP[k]!==undefined&&LP[k]<=70});
   $('#map-rec').hidden=!recs.length;$('#map-rec').innerHTML=recs.length?'<b>'+(S.name?S.name+', ':'')+'המלצת הגיבורים:</b> לתרגל שוב את '+recs.map(function(k){return STN[k].t.replace(/^תחנה \d: /,'תחנה '+k+' (')+')'}).join(' ואת ')+'. בפעם האחרונה זה היה קצת קשה, ועוד תרגול יעזור.':'';
   $('#stations').innerHTML=[1,2,3,4,'mix'].map(function(k){var m=mastery(k),want=recs.indexOf(k)>=0;return '<button class="st '+STN[k].c+(want?' want':'')+'" data-st="'+k+'">'+(want?'<span class="rec">מומלץ לתרגל שוב</span>':'')+ICON[k]+'<h3>'+STN[k].t+'</h3><p>'+STN[k].s+'</p>'+(VX_SC[k]?'<span class="vxp" role="button" tabindex="0" data-vx="'+k+'">▶ סרטון הסבר</span>':'')+'<div class="bar"><i style="width:'+m+'%"></i></div><small>'+(m?'הצלחה: '+m+'%':'עוד לא התחלנו')+'</small></button>'}).join('');
@@ -1009,11 +1019,11 @@ function recPop(cb){$('#rp-hero').innerHTML=hero(S.g,120);$('#rp-t').textContent
   $('#rp-ok').onclick=function(){$('#recpop').hidden=true;lastAct=Date.now();cb()}}
 var MOVES=['קומו ומתחו את הידיים למעלה, כמו גיבור שעף!','קפצו 5 קפיצות במקום.','סובבו את הכתפיים אחורה 3 פעמים.','לחצו כפיים חזק 10 פעמים, ואז שקט.','עמדו על רגל אחת ותספרו עד 5. עכשיו הרגל השנייה.','שאפו לאט דרך האף, ונשפו לאט דרך הפה. 3 פעמים.'];
 var brT=0;
-function missionDone(){SES.missions++;show('s-done');$('#d-t').textContent=pick(['משימה הושלמה!',T('גיבורה אמיתית!','גיבור אמיתי!'),'עוד משימה בכיס!']);
+function missionDone(){SES.missions++;S.avPass=1;show('s-done');$('#d-t').textContent=pick(['משימה הושלמה!',T('גיבורה אמיתית!','גיבור אמיתי!'),'עוד משימה בכיס!']);
   var st='';for(var i=0;i<M.n*3;i+=3)st+='<svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="'+(i<M.stars?'#ffcf3f':'var(--line)')+'"/></svg>';
   $('#d-stars').innerHTML=st;var okN=M.res.filter(function(x){return x.ok}).length,totN=M.res.length||1,pct=Math.round(100*okN/totN);
   S.lastPct=S.lastPct||{};if(M.st!=='mix')S.lastPct[M.st]=pct;else[1,2,3,4].forEach(function(k){var a=M.res.filter(function(x){return x.st===k});if(a.length>=2)S.lastPct[k]=Math.round(100*a.filter(function(x){return x.ok}).length/a.length)});save();
-  $('#d-sum').innerHTML='הצלחת <b>'+okN+' מתוך '+totN+'</b> שאלות ואספת '+M.stars+' כוכבי גבורה.';var needRec=M.st!=='mix'&&pct<=70;
+  $('#d-sum').innerHTML='הצלחת <b>'+okN+' מתוך '+totN+'</b> שאלות ואספת '+M.stars+' כוכבי גבורה.'+(TM.over?'':'<br>🎨 פתחת דקה לעיצוב '+T('הגיבורה שלך','הגיבור שלך')+'!');var needRec=M.st!=='mix'&&pct<=70;
   logEv({ev:'mission',st:String(M.st),n:totN,ok:okN,stars:M.stars,hints:M.res.reduce(function(a,x){return a+(x.h||0)},0),weak:M.res.filter(function(x){return !x.ok}).map(function(x){var g=genById(x.id);return g?g.t:''}).join(', ')});
   $('#d-move').textContent=pick(MOVES);tone([523,659,784,1047],.14,.07);
   var left=TM.over?0:10,ph=0;$('#d-go').disabled=left>0;brT&&clearInterval(brT);
@@ -1146,8 +1156,18 @@ function avUI(){S.av=S.av||{};$('#av-t').textContent=T('הגיבורה שלי','
   $$('#av-sw button').forEach(function(b){b.onclick=function(){var i=+b.dataset.i;if(S.stars<COST[i]){$('#av-note').textContent='הצבע הזה נפתח ב־'+COST[i]+' כוכבי גבורה. עוד '+(COST[i]-S.stars)+' כוכבים, וזה שלך!';return}S.av[avPart]=i;save();avUI()}});
   var nx=COST.filter(function(c){return c>S.stars})[0];
   $('#av-stars').textContent='יש לך '+S.stars+' כוכבי גבורה.'+(nx?' צבעים חדשים נפתחים ב־'+nx+' כוכבים.':' כל הצבעים פתוחים!')}
-$('#av-done').onclick=function(){mapUI();show('s-map')};
-$('#av-open').onclick=function(){avUI();show('s-av')};
+/* wardrobe time: unlocked only by finishing a mission, one minute per mission (does not stack) */
+var AV_SEC=60,avLeft=0,avT=null;
+function avBtnUI(){var b=$('#av-open');if(!b)return;var on=!!S.avPass;b.classList.toggle('locked',!on);b.classList.toggle('open',on);
+  $('#av-sm').textContent=on?'פתוח! דקה של עיצוב, מגיע לך':'🔒 נפתח אחרי שמסיימים משימה'}
+function avMsg(t){var m=$('#av-msg');if(!t){m.hidden=true;return}m.textContent=t;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(function(){m.hidden=true},7000)}
+function avTick(){var e=$('#av-tm');e.textContent='⏳ '+Math.floor(avLeft/60)+':'+('0'+avLeft%60).slice(-2)+' לעיצוב';e.classList.toggle('low',avLeft<=10)}
+function avEnd(timeUp){clearInterval(avT);avT=null;mapUI();show('s-map');
+  if(timeUp){tone([784,659,523],.14,.06);avMsg('הזמן לעיצוב נגמר! '+T('הגיבורה נראית','הגיבור נראה')+' מעולה. כל משימה שמסיימים פותחת עוד דקה של עיצוב.')}}
+$('#av-done').onclick=function(){avEnd(false)};
+$('#av-open').onclick=function(){if(!S.avPass){avMsg('חדר העיצוב נפתח אחרי שמסיימים משימה. בוחרים תחנה, עונים על 5 שאלות, ומקבלים דקה לעצב את '+T('הגיבורה','הגיבור')+'!');var b=$('#av-open');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}
+  S.avPass=0;save();avMsg('');avLeft=AV_SEC;avTick();avUI();show('s-av');clearInterval(avT);
+  avT=setInterval(function(){if(document.hidden||$('#s-av').hidden)return;avLeft--;avTick();if(avLeft<=0)avEnd(true)},1000)};
 /* ---------- retro intro: the hero flies toward the viewer ---------- */
 function heroIntro(done){var el=$('#hi'),cv=$('#hi-cv');if(!el||!cv){done();return}
   var g=cv.getContext('2d'),W=160,H=120,reduce=false;try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
@@ -1401,7 +1421,7 @@ var API_URL='https://script.google.com/macros/s/AKfycbzYytebNm5sSnQLWxv8Jr5EV1qo
 if(!S.did){S.did=Math.random().toString(36).slice(2,10);save()}
 function logEv(d){try{if(!API_URL||!/ugiyathakefel\.com$/.test(location.hostname))return;fetch(API_URL,{method:'POST',body:JSON.stringify(Object.assign({app:'heroes',action:'log',did:S.did},d)),keepalive:true}).catch(function(){})}catch(e){}}
 /* boot */
-window.__G={VX:VX_SC,GENS:GENS,S:S,words:words,TM:TM,only:function(id){var g=genById(id);M={st:g.st,n:1,done:0,q:[g],retry:[],stars:0,res:[]};nextQ()}};
+window.__G={VX:VX_SC,done:function(){missionDone()},GENS:GENS,S:S,words:words,TM:TM,only:function(id){var g=genById(id);M={st:g.st,n:1,done:0,q:[g],retry:[],stars:0,res:[]};nextQ()}};
 if(!S.name){try{var kp=(JSON.parse(localStorage.getItem('kefel-bakery-v1')||'{}')||{}).profile;if(kp&&kp.name){S.name=String(kp.name).slice(0,20);S.g=kp.g==='m'?'m':'f';gSel=S.g;save()}}catch(e){}}
 readCls();startUI();show('s-start');heroIntro(function(){var n=$('#st-name');if(n&&!S.name)n.focus()});
 })();
