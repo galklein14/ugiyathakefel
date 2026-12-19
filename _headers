@@ -4,6 +4,10 @@
   Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
+/giborim/
+  Cache-Control: no-cache
+/giborim/index.html
+  Cache-Control: no-cache
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 /*

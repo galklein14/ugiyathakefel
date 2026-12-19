@@ -1,6 +1,6 @@
 // עוגיית הכפל – עבודה בלי אינטרנט
-const CACHE = 'kefel-v21';
-const CORE = ['/', '/index.html', '/privacy.html', '/manifest.webmanifest', '/favicon.png',
+const CACHE = 'kefel-v22';
+const CORE = ['/', '/index.html', '/giborim/', '/privacy.html', '/manifest.webmanifest', '/favicon.png',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png',
   '/fonts/rubik-hebrew-400-normal.woff2', '/fonts/rubik-hebrew-600-normal.woff2', '/fonts/rubik-hebrew-800-normal.woff2',
   '/fonts/rubik-latin-400-normal.woff2', '/fonts/rubik-latin-600-normal.woff2', '/fonts/rubik-latin-800-normal.woff2', '/music/intro.m4a', '/music/ding.m4a'];
@@ -15,8 +15,9 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   // the page itself: network first, so updates arrive; fall back to the saved copy offline
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('/', copy)); return r; })
-      .catch(() => caches.match('/').then(r => r || caches.match('/index.html'))));
+    const path = new URL(req.url).pathname, key = path.startsWith('/giborim') ? '/giborim/' : (path === '/' || path === '/index.html') ? '/' : path;
+    e.respondWith(fetch(req).then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)); } return r; })
+      .catch(() => caches.match(key).then(r => r || caches.match('/'))));
     return;
   }
   // fonts, icons and other files: saved copy first, refreshed in the background
