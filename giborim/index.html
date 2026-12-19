@@ -399,7 +399,8 @@ table.stt th{color:var(--soft);font-weight:700}
     <p id="vx-sub"></p>
     <div class="vx-dots" id="vx-dots"></div>
     <button type="button" class="btn main go" id="vx-go" hidden>יוצאים למשימה!</button>
-    <div class="vx-ctl"><button type="button" id="vx-prev">הקודם</button><button type="button" id="vx-pp" aria-label="עצירה והמשך">⏸</button><button type="button" id="vx-again">↻ מהתחלה</button><button type="button" id="vx-voice">🔊 הקראה</button></div>
+    <div class="vx-ctl"><button type="button" id="vx-prev">→ הקודם</button><button type="button" id="vx-pp" aria-label="עצירה והמשך">⏸</button><button type="button" id="vx-next" class="vx-next">הבא ←</button></div>
+    <div class="vx-ctl"><button type="button" id="vx-again">↻ מהתחלה</button><button type="button" id="vx-voice">🔊 הקראה</button></div>
   </div>
 </div>
 <style>
@@ -419,6 +420,7 @@ table.stt th{color:var(--soft);font-weight:700}
 .vx-ctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .vx-ctl button{min-height:44px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;padding:0 14px}
 .vx-ctl button:disabled{opacity:.4}
+.vx-ctl .vx-next{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:800;padding:0 22px}
 #vx-voice[hidden]{display:none}
 .vxp{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55);color:#fff;font-weight:800;font-size:14px}
 .vxp:hover,.vxp:focus-visible{background:rgba(255,255,255,.36)}
@@ -1378,18 +1380,19 @@ function playVX(st,auto){var D=VX_SC[st];if(!D)return startMission(st);
   if(!S.vxSeen)S.vxSeen={};S.vxSeen[st]=1;save();logEv({ev:'video',st:String(st),auto:auto?1:0});vxScene(0)}
 function vxScene(i){var D=VX_SC[VX.st],sc=D.sc[i];VX.i=i;VX.t0=performance.now();VX.spoken=!VX.voice;VX.paused=false;$('#vx-pp').textContent='⏸';
   $('#vx-cap').textContent=sc.cap;$('#vx-sub').textContent=sc.sub;$$('#vx-dots i').forEach(function(d,k){d.className=k<i?'done':k===i?'on':''});
-  var last=i===D.sc.length-1;$('#vx-go').hidden=true;$('#vx-prev').disabled=!i;
+  var last=i===D.sc.length-1;$('#vx-go').hidden=true;$('#vx-prev').disabled=!i;$('#vx-next').disabled=false;
   if(VX.voice)setTimeout(function(){if(VX&&VX.i===i&&!VX.paused)vxSay(sc.say||(sc.cap+'. '+sc.sub),function(){if(VX&&VX.i===i)VX.spoken=true})},350);
   cancelAnimationFrame(VX.raf);(function loop(){if(!VX)return;var p=(performance.now()-VX.t0)/1000;if(VX.paused){VX.raf=requestAnimationFrame(loop);return}
     $('#vx-stage').innerHTML='<svg viewBox="0 0 360 220" role="img" aria-label="'+sc.cap+'" style="direction:ltr"><defs><marker id="vxa" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="'+VXC.h+'"/></marker></defs>'+sc.r(Math.min(p,sc.d))+'</svg>';
-    if(p>=sc.d&&VX.spoken){if(last){$('#vx-go').hidden=false;$('#vx-skip').hidden=true;return}vxScene(i+1);return}
+    if(p>=sc.d&&VX.spoken){if(last){$('#vx-go').hidden=false;$('#vx-next').disabled=true;return}vxScene(i+1);return}
     VX.raf=requestAnimationFrame(loop)})()}
-function vxClose(go){if(!VX)return;var st=VX.st;cancelAnimationFrame(VX.raf);try{speechSynthesis.cancel()}catch(e){}VX=null;$('#vx').hidden=true;$('#vx-skip').hidden=false;if(go)startMission(st)}
+function vxClose(go){if(!VX)return;var st=VX.st;cancelAnimationFrame(VX.raf);try{speechSynthesis.cancel()}catch(e){}VX=null;$('#vx').hidden=true;if(go)startMission(st)}
 function vxVoiceUI(){var b=$('#vx-voice');b.textContent=VX&&VX.voice?'🔊 הקראה':'🔇 בלי הקראה';b.setAttribute('aria-pressed',VX&&VX.voice?'true':'false')}
 $('#vx-skip').onclick=function(){vxClose(VX&&VX.auto)};
 $('#vx-go').onclick=function(){vxClose(true)};
 $('#vx-prev').onclick=function(){if(VX&&VX.i>0){try{speechSynthesis.cancel()}catch(e){}vxScene(VX.i-1)}};
-$('#vx-again').onclick=function(){if(VX){try{speechSynthesis.cancel()}catch(e){}$('#vx-skip').hidden=false;vxScene(0)}};
+$('#vx-again').onclick=function(){if(VX){try{speechSynthesis.cancel()}catch(e){}vxScene(0)}};
+$('#vx-next').onclick=function(){if(!VX)return;try{speechSynthesis.cancel()}catch(e){}var D=VX_SC[VX.st];if(VX.i<D.sc.length-1){vxScene(VX.i+1)}else{VX.paused=false;VX.spoken=true;VX.t0=performance.now()-D.sc[VX.i].d*1000-50;$('#vx-pp').textContent='⏸'}};
 $('#vx-pp').onclick=function(){if(!VX)return;if(VX.paused){vxScene(VX.i)}else{VX.paused=true;VX.pauseAt=performance.now();try{speechSynthesis.cancel()}catch(e){}$('#vx-pp').textContent='▶'}};
 $('#vx-voice').onclick=function(){if(!VX)return;VX.voice=!VX.voice;S.vxVoice=VX.voice;save();vxVoiceUI();if(!VX.voice){try{speechSynthesis.cancel()}catch(e){}VX.spoken=true}else vxScene(VX.i)};
 document.addEventListener('keydown',function(e){if(VX&&e.key==='Escape')vxClose(false)});
