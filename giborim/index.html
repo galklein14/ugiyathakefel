@@ -59,6 +59,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .hi-cr{color:#aab3d6;font:600 13px Rubik,sans-serif}
 .hi-skip{position:absolute;bottom:10px;left:12px;color:#aab3d6;font:600 13px Rubik,sans-serif}
 @media (prefers-reduced-motion:reduce){.hi-logo.on,.hi-blink,#hi.out{animation:none}}
+.backpick{justify-self:start;align-self:start;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border-radius:999px;background:var(--card);border:2px solid var(--line);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;width:max-content}
+.backpick:hover{border-color:var(--blue);color:var(--blue)}
 .backlink{justify-self:center;color:var(--soft);font-weight:700;text-decoration:underline;padding:10px;min-height:44px}
 </style>
 <div id="hi" role="dialog" aria-label="גיבורי הכפל, מסך פתיחה" tabindex="-1">
@@ -99,6 +101,7 @@ input[type=range]{width:100%;height:40px;accent-color:var(--coral)}
 .err{color:var(--coral);font-weight:700;min-height:1.4em;margin:4px 0 0}
 </style>
 <main id="s-start" class="screen screen-x">
+  <a class="backpick" href="/">◀ חזרה לבחירת משחק</a>
   <div class="hero-band">
     <div><h2>גיבורי הכפל</h2><p id="st-hi">אימון גיבורים לקראת המבחן הגדול: מספרים, חשבון וצורות. משימות קצרות, רמזים כשצריך, והפסקות בדרך.</p></div>
     <div id="st-hero"></div>
@@ -117,7 +120,6 @@ input[type=range]{width:100%;height:40px;accent-color:var(--coral)}
     <p class="err" id="st-err"></p>
     <button class="btn main go" id="st-go">יוצאים לאימון!</button>
   </section>
-  <a class="backlink" href="/">חזרה לבחירת משחק (עוגיית הכפל)</a>
 </main>
 
 <style>
@@ -151,6 +153,7 @@ table.stt th{color:var(--soft);font-weight:700}
 .linkb{background:none;border:0;color:var(--soft);text-decoration:underline;padding:8px 0;min-height:44px}
 </style>
 <main id="s-map" class="screen screen-x" hidden>
+  <a class="backpick" href="/">◀ חזרה לבחירת משחק</a>
   <div class="map-head"><div><h2 id="map-t">לאיזו משימה יוצאים?</h2>
   <p class="sub">כל משימה היא 5 שאלות קצרות. אחרי כל משימה: הפסקת גיבורים קטנה.</p></div>
   <button class="avbtn" id="av-open"><span id="av-mini"></span><span><b id="av-lbl">הגיבורה שלי</b><small>עיצוב הדמות. צבעים חדשים נפתחים עם כוכבי גבורה</small></span></button></div>
