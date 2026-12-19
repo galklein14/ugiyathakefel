@@ -391,6 +391,39 @@ table.stt th{color:var(--soft);font-weight:700}
   </section>
   <button class="btn go" id="tc-back">חזרה למשחק</button>
 </main>
+<div id="vx" class="vx" hidden role="dialog" aria-modal="true" aria-labelledby="vx-cap">
+  <div class="vx-card">
+    <div class="vx-top"><b id="vx-t"></b><button type="button" id="vx-skip" class="vx-skip">דלג ◀</button></div>
+    <div id="vx-stage" class="vx-stage"></div>
+    <h3 id="vx-cap"></h3>
+    <p id="vx-sub"></p>
+    <div class="vx-dots" id="vx-dots"></div>
+    <button type="button" class="btn main go" id="vx-go" hidden>יוצאים למשימה!</button>
+    <div class="vx-ctl"><button type="button" id="vx-prev">הקודם</button><button type="button" id="vx-pp" aria-label="עצירה והמשך">⏸</button><button type="button" id="vx-again">↻ מהתחלה</button><button type="button" id="vx-voice">🔊 הקראה</button></div>
+  </div>
+</div>
+<style>
+.vx{position:fixed;inset:0;z-index:70;background:rgba(13,18,48,.9);display:grid;place-items:center;padding:12px}
+.vx[hidden]{display:none}
+.vx-card{background:var(--card);color:var(--ink);border-radius:26px;width:min(560px,100%);max-height:100%;overflow:auto;padding:14px 16px 16px;display:grid;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.vx-top{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:15px;color:var(--soft)}
+.vx-skip{background:var(--sun);color:#1b1f33;border:0;border-radius:99px;font-weight:800;font-size:17px;padding:0 20px;min-height:46px;flex:none}
+.vx-skip[hidden]{display:none}
+.vx-stage{background:#f4f6ff;border-radius:18px;overflow:hidden}
+.vx-stage svg{display:block;width:100%;height:auto;font-family:inherit}
+#vx-cap{margin:0;font-size:26px;font-weight:800;text-align:center}
+#vx-sub{margin:0;font-size:18px;line-height:1.5;text-align:center;min-height:54px}
+.vx-dots{display:flex;gap:6px;justify-content:center}
+.vx-dots i{width:10px;height:10px;border-radius:99px;background:var(--line);transition:width .3s}
+.vx-dots i.on{background:var(--blue);width:28px}.vx-dots i.done{background:var(--blue);opacity:.45}
+.vx-ctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.vx-ctl button{min-height:44px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;padding:0 14px}
+.vx-ctl button:disabled{opacity:.4}
+#vx-voice[hidden]{display:none}
+.vxp{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55);color:#fff;font-weight:800;font-size:14px}
+.vxp:hover,.vxp:focus-visible{background:rgba(255,255,255,.36)}
+@media (prefers-reduced-motion:reduce){.vx-dots i{transition:none}}
+</style>
 <footer id="foot">
   <p class="supline">המשחק חינמי ובלי פרסומות. אהבתם? <a class="supbtn" href="https://links.payboxapp.com/XXm4AqIhx8b" target="_blank" rel="noopener noreferrer">♥ תמיכה במשחק בפייבוקס</a></p>
   <button class="flink" id="f-teach">אזור המורה: קישור לכיתה ורעיונות לשיעור</button>
@@ -885,8 +918,9 @@ function mastery(st){var n=0,o=0;GENS.forEach(function(g){if(st==='mix'||g.st===
 function mapUI(){$('#av-mini').innerHTML=hero(S.g,58);$('#av-lbl').textContent=T('הגיבורה שלי','הגיבור שלי');$('#map-t').textContent=(S.name?S.name+', ':'')+'לאיזו משימה יוצאים?';
   var LP=S.lastPct||{},recs=[1,2,3,4].filter(function(k){return LP[k]!==undefined&&LP[k]<=70});
   $('#map-rec').hidden=!recs.length;$('#map-rec').innerHTML=recs.length?'<b>'+(S.name?S.name+', ':'')+'המלצת הגיבורים:</b> לתרגל שוב את '+recs.map(function(k){return STN[k].t.replace(/^תחנה \d: /,'תחנה '+k+' (')+')'}).join(' ואת ')+'. בפעם האחרונה זה היה קצת קשה, ועוד תרגול יעזור.':'';
-  $('#stations').innerHTML=[1,2,3,4,'mix'].map(function(k){var m=mastery(k),want=recs.indexOf(k)>=0;return '<button class="st '+STN[k].c+(want?' want':'')+'" data-st="'+k+'">'+(want?'<span class="rec">מומלץ לתרגל שוב</span>':'')+ICON[k]+'<h3>'+STN[k].t+'</h3><p>'+STN[k].s+'</p><div class="bar"><i style="width:'+m+'%"></i></div><small>'+(m?'הצלחה: '+m+'%':'עוד לא התחלנו')+'</small></button>'}).join('');
-  $$('#stations .st').forEach(function(b){b.onclick=function(){startMission(b.dataset.st==='mix'?'mix':+b.dataset.st)}});
+  $('#stations').innerHTML=[1,2,3,4,'mix'].map(function(k){var m=mastery(k),want=recs.indexOf(k)>=0;return '<button class="st '+STN[k].c+(want?' want':'')+'" data-st="'+k+'">'+(want?'<span class="rec">מומלץ לתרגל שוב</span>':'')+ICON[k]+'<h3>'+STN[k].t+'</h3><p>'+STN[k].s+'</p>'+(VX_SC[k]?'<span class="vxp" role="button" tabindex="0" data-vx="'+k+'">▶ סרטון הסבר</span>':'')+'<div class="bar"><i style="width:'+m+'%"></i></div><small>'+(m?'הצלחה: '+m+'%':'עוד לא התחלנו')+'</small></button>'}).join('');
+  $$('#stations .st').forEach(function(b){b.onclick=function(){var st=b.dataset.st==='mix'?'mix':+b.dataset.st;if(VX_SC[st]&&!(S.vxSeen||{})[st])playVX(st,true);else startMission(st)}});
+  $$('#stations .vxp').forEach(function(c){function go(e){e.stopPropagation();e.preventDefault();playVX(+c.dataset.vx,false)}c.onclick=go;c.onkeydown=function(e){if(e.key==='Enter'||e.key===' ')go(e)}});
   $('#stt').innerHTML=GENS.map(function(g){var s=S.stats[g.id]||{n:0,ok:0,h:0};return '<tr><td>'+g.t+'</td><td class="n">'+s.n+'</td><td class="n">'+(s.n?Math.round(100*s.ok/s.n)+'%':'-')+'</td><td class="n">'+s.h+'</td></tr>'}).join('');
   $('#stars').textContent=S.stars}
 $('#reset').onclick=function(){var b=$('#reset');if(b.dataset.c){S={stats:{},stars:0,min:10};gSel=null;save();startUI();show('s-start');b.dataset.c='';b.textContent='איפוס ההתקדמות והשם';return}b.dataset.c=1;b.textContent='בטוח? לחצו שוב לאיפוס'};
@@ -1216,12 +1250,155 @@ $('#tc-make').onclick=function(){var cfg={t:cstr($('#tc-t').value,40),c:cstr($('
   $('#tc-link').value=link;$('#tc-wa').href='https://wa.me/?text='+encodeURIComponent('גיבורי הכפל, אימון למבחן של '+(cfg.c?'כיתה '+cfg.c:'הכיתה')+(cfg.s?' · '+cfg.s:'')+': '+link);$('#tc-out').hidden=false;try{$('#tc-link').focus();$('#tc-link').select()}catch(e){}};
 $('#tc-copy').onclick=function(){var v=$('#tc-link').value,b=$('#tc-copy');function ok(){b.textContent='הועתק!';setTimeout(function(){b.textContent='העתקת הקישור'},1800)}
   try{navigator.clipboard.writeText(v).then(ok,function(){$('#tc-link').select();document.execCommand('copy');ok()})}catch(e){$('#tc-link').select();try{document.execCommand('copy')}catch(x){}ok()}};
+/* ---------- station explainer clips ---------- */
+var VXC={th:'#8a5cf0',h:'#d99a00',t:'#2f6fe4',u:'#e5484d',ink:'#1b2350',soft:'#6b7394',line:'#c9cfe6',ok:'#18a46a',sun:'#ffcf3f'};
+function vE(p,a,b){var x=(p-a)/(b-a);x=x<0?0:x>1?1:x;return 1-Math.pow(1-x,3)}
+function vT(x,y,s,o){o=o||{};var op=o.op==null?1:o.op;if(op<=0)return '';return '<text x="'+x+'" y="'+y+'" text-anchor="'+(o.a||'middle')+'"'+(o.rtl?' direction="rtl"':'')+' font-size="'+(o.z||18)+'" font-weight="'+(o.w||700)+'" fill="'+(o.c||VXC.ink)+'" opacity="'+op+'"'+(o.tr?' transform="'+o.tr+'"':'')+'>'+s+'</text>'}
+function vH(x,y,s,o){o=o||{};o.rtl=1;return vT(x,y,s,o)}
+function vPop(x,y,k){k=k<0?0:k;var s=k<1?.4+.6*k+Math.sin(k*Math.PI)*.15:1;return 'translate('+x+' '+y+') scale('+s+') translate('+(-x)+' '+(-y)+')'}
+function vRay(cx,cy,len,deg,c,w,k){var r=deg*Math.PI/180;k=k==null?1:k;return '<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+len*k*Math.cos(r)).toFixed(1)+'" y2="'+(cy-len*k*Math.sin(r)).toFixed(1)+'" stroke="'+c+'" stroke-width="'+(w||5)+'" stroke-linecap="round"/>'}
+function vArc(cx,cy,r,a1,a2,c){var p1=[cx+r*Math.cos(a1*Math.PI/180),cy-r*Math.sin(a1*Math.PI/180)],p2=[cx+r*Math.cos(a2*Math.PI/180),cy-r*Math.sin(a2*Math.PI/180)];
+  return '<path d="M'+cx+' '+cy+' L'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' A'+r+' '+r+' 0 '+(a2-a1>180?1:0)+' 0 '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+' Z" fill="'+c+'" opacity=".28"/>'}
+function vSq(cx,cy,deg,s,c){var r=deg*Math.PI/180,ux=Math.cos(r),uy=-Math.sin(r),vx=Math.cos(r+Math.PI/2),vy=-Math.sin(r+Math.PI/2);
+  return '<path d="M'+(cx+ux*s)+' '+(cy+uy*s)+' L'+(cx+ux*s+vx*s)+' '+(cy+uy*s+vy*s)+' L'+(cx+vx*s)+' '+(cy+vy*s)+'" fill="none" stroke="'+c+'" stroke-width="3"/>'}
+function vAng(cx,cy,deg,len,c,k){var s=vArc(cx,cy,34,0,deg,c);if(Math.abs(deg-90)<1)s=vSq(cx,cy,0,20,c);return s+vRay(cx,cy,len,0,VXC.ink,5)+vRay(cx,cy,len,deg,VXC.ink,5,k)+'<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="'+VXC.ink+'"/>'}
+function vPaper(cx,cy,op){if(op<=0)return '';return '<g opacity="'+op+'"><path d="M'+cx+' '+(cy-70)+' L'+cx+' '+cy+' L'+(cx+70)+' '+cy+'" fill="none" stroke="#7a5a00" stroke-width="2" stroke-dasharray="5 4"/><rect x="'+cx+'" y="'+(cy-70)+'" width="70" height="70" fill="#fff6c9" opacity=".55"/></g>'}
+function vPlace(x,y,w,h){var L=[['אלפים',VXC.th],['מאות',VXC.h],['עשרות',VXC.t],['יחידות',VXC.u]],s='';
+  L.forEach(function(l,i){var X=x+i*w;s+='<rect x="'+X+'" y="'+y+'" width="'+(w-6)+'" height="'+h+'" rx="12" fill="#fff" stroke="'+l[1]+'" stroke-width="3"/>'+vH(X+(w-6)/2,y-10,l[0],{z:16,c:l[1],w:800})});return s}
+var VX_SC={
+1:{t:'תחנה 1: מספרים עד 10,000',sc:[
+ {cap:'מספר עם 4 ספרות',sub:'לכל ספרה יש בית משלה: אלפים, מאות, עשרות ויחידות.',d:5.5,r:function(p){var s=vPlace(28,70,78,90),D=['6','4','8','5'],C=[VXC.th,VXC.h,VXC.t,VXC.u];
+   D.forEach(function(d,i){var k=vE(p,.6+i*.7,1.2+i*.7);if(k>0)s+=vT(28+i*78+36,92+52*k,d,{z:54,w:800,c:C[i],op:k})});return s+vT(180,205,'6,485',{z:22,op:vE(p,3.8,4.4)})}},
+ {cap:'ערך הספרה',sub:'הספרה 4 נמצאת בבית המאות, ולכן היא שווה 400.',d:5.5,r:function(p){var k=vE(p,.6,1.3),k2=vE(p,1.8,2.6);
+   return vT(180,95,'<tspan fill="'+VXC.th+'">6</tspan>,<tspan fill="'+VXC.h+'">4</tspan><tspan fill="'+VXC.t+'">8</tspan><tspan fill="'+VXC.u+'">5</tspan>',{z:64,w:800})+
+   (k>0?'<circle cx="181" cy="74" r="'+(30*k)+'" fill="none" stroke="'+VXC.h+'" stroke-width="4"/>':'')+(k2>0?'<path d="M181 108 L181 '+(108+34*k2)+'" stroke="'+VXC.h+'" stroke-width="4" marker-end="url(#vxa)"/>':'')+
+   vT(180,190,'400',{z:44,w:800,c:VXC.h,op:k2,tr:vPop(180,175,k2)})+vH(286,190,'מאות 4 =',{z:18,c:VXC.soft,op:vE(p,2.8,3.4)})}},
+ {cap:'קוראים במילים',sub:'שֵׁשֶׁת אֲלָפִים, אַרְבַּע מֵאוֹת, שְׁמוֹנִים וְחָמֵשׁ',say:'קוראים במילים: ששת אלפים ארבע מאות שמונים וחמש.',d:6.5,r:function(p){
+   var W=[['שֵׁשֶׁת אֲלָפִים',VXC.th],['אַרְבַּע מֵאוֹת',VXC.h],['שְׁמוֹנִים',VXC.t],['וְחָמֵשׁ',VXC.u]],s=vT(180,75,'6,485',{z:54,w:800});
+   W.forEach(function(w,i){var k=vE(p,.8+i*.9,1.4+i*.9);s+=vH(i<2?(i===0?262:98):(i===2?262:98),i<2?135:185,w[0],{z:26,w:800,c:w[1],op:k})});return s}},
+ {cap:'ישר המספרים',sub:'6,485 נמצא בין 6,400 לבין 6,500.',d:6.5,r:function(p){var L0=34,SP=29.2,s='<line x1="'+L0+'" y1="130" x2="'+(L0+10*SP)+'" y2="130" stroke="'+VXC.ink+'" stroke-width="4" stroke-linecap="round"/>';
+   for(var i=0;i<=10;i++){var x=L0+i*SP;s+='<line x1="'+x+'" y1="'+(i%5?120:114)+'" x2="'+x+'" y2="'+(i%5?140:146)+'" stroke="'+VXC.ink+'" stroke-width="'+(i%5?2:3)+'"/>'}
+   var k=vE(p,2.8,3.4);s+=vT(L0,172,'6,000',{z:15})+vT(L0+5*SP,172,'6,500',{z:15,w:k>0?800:700,c:k>0?VXC.h:VXC.ink})+vT(L0+10*SP,172,'7,000',{z:15});
+   var hop=Math.min(4,Math.floor(Math.max(0,p-.6)/.45)),fr=Math.max(0,p-.6)/.45-hop;if(p>2.4){hop=4;fr=0}
+   for(var j=0;j<hop;j++)s+='<path d="M'+(L0+j*SP)+' 112 Q'+(L0+(j+.5)*SP)+' 88 '+(L0+(j+1)*SP)+' 112" fill="none" stroke="'+VXC.h+'" stroke-width="2.5"/>';
+   var bx=L0+hop*SP+(hop<4?SP*fr:0),by=hop<4&&p>.6?112-26*Math.sin(Math.PI*fr):112;s+='<circle cx="'+bx+'" cy="'+(by-6)+'" r="8" fill="'+VXC.h+'"/>';
+   s+=vT(L0+4*SP,196,'6,400',{z:15,w:800,c:VXC.h,op:k});
+   var k2=vE(p,3.6,4.3),px=L0+4.85*SP;if(k2>0)s+='<circle cx="'+px+'" cy="130" r="9" fill="'+VXC.u+'" opacity="'+k2+'"/>'+vT(px,70,'6,485',{z:26,w:800,c:VXC.u,op:k2,tr:vPop(px,62,k2)})+'<line x1="'+px+'" y1="78" x2="'+px+'" y2="118" stroke="'+VXC.u+'" stroke-width="2.5" opacity="'+k2+'"/>';return s}},
+ {cap:'סדרות',sub:'מוצאים את הקפיצה, וממשיכים באותה קפיצה.',d:6.5,r:function(p){var N=['2,500','3,000','3,500','4,000'],s='';
+   N.forEach(function(n,i){var x=50+i*87,last=i===3,k=vE(p,.4+i*.5,.9+i*.5);s+='<rect x="'+(x-38)+'" y="100" width="76" height="52" rx="14" fill="'+(last?'#fff6c9':'#fff')+'" stroke="'+(last?VXC.h:VXC.line)+'" stroke-width="3" opacity="'+k+'"/>';
+     s+=last?vT(x,136,p<4.2?'?':n,{z:p<4.2?30:20,w:800,c:p<4.2?VXC.soft:VXC.ok,op:k}):vT(x,134,n,{z:20,w:800,op:k});
+     if(i<3){var a=vE(p,2.2+i*.6,2.7+i*.6);if(a>0)s+='<path d="M'+(x+10)+' 96 Q'+(x+43)+' 52 '+(x+77)+' 96" fill="none" stroke="'+VXC.t+'" stroke-width="3" opacity="'+a+'"/>'+vT(x+43,66,'+500',{z:16,c:VXC.t,op:a})}});return s}}]},
+2:{t:'תחנה 2: חשבון ובעיות',sc:[
+ {cap:'חיבור במאונך',sub:'ספרה מתחת לספרה, ומתחילים מהיחידות. עבר 10? מעבירים 1 לבית הבא.',d:9,r:function(p){
+   var X=[110,160,210,260],A=[5,3,6,9],B=[1,2,6,1],R=[6,6,3,0],CY=[0,1,1,0],s='',col=p<1?-1:Math.min(3,Math.floor((p-1)/1.6)),
+   C=[VXC.th,VXC.h,VXC.t,VXC.u];
+   if(col>=0)s+='<rect x="'+(X[3-col]-24)+'" y="22" width="48" height="172" rx="12" fill="#fff6c9"/>';
+   X.forEach(function(x,i){s+=vT(x,78,A[i],{z:40,w:800,c:C[i]})+vT(x,128,B[i],{z:40,w:800,c:C[i]})});
+   s+=vT(60,128,'+',{z:40,w:800})+'<line x1="80" y1="146" x2="290" y2="146" stroke="'+VXC.ink+'" stroke-width="4"/>';
+   for(var c=0;c<4;c++){var i=3-c,k=vE(p,1.6+c*1.6,2.1+c*1.6);s+=vT(X[i],188,R[i],{z:40,w:800,c:VXC.ok,op:k,tr:vPop(X[i],175,k)});
+     if(CY[i-1]&&c<3){var kc=vE(p,1.9+c*1.6,2.4+c*1.6);s+=vT(X[i-1],38,'1',{z:20,w:800,c:VXC.u,op:kc})}}return s}},
+ {cap:'חיסור עם פריטה',sub:'למעלה קטן מדי? לוקחים עשרת אחת מהשכן.',d:9,r:function(p){
+   var X=[130,180,230],s='',k1=vE(p,1.5,2.1),k2=vE(p,2.6,3.2);
+   s+='<rect x="'+(p<4.4?206:156)+'" y="22" width="48" height="172" rx="12" fill="#fff6c9" opacity="'+(p>1?1:0)+'"/>';
+   s+=vT(X[0],88,'3',{z:40,w:800})+vT(X[1],88,'5',{z:40,w:800,op:1-.6*k1})+vT(X[2],88,'2',{z:40,w:800,op:1-.6*k2});
+   if(k1>0)s+='<line x1="'+(X[1]-16)+'" y1="'+(92)+'" x2="'+(X[1]+16)+'" y2="'+(62)+'" stroke="'+VXC.u+'" stroke-width="4" opacity="'+k1+'"/>'+vT(X[1],44,'4',{z:24,w:800,c:VXC.u,op:k1});
+   if(k2>0)s+=vT(X[2],44,'12',{z:24,w:800,c:VXC.u,op:k2,tr:vPop(X[2],36,k2)});
+   s+=vT(X[0],134,'1',{z:40,w:800})+vT(X[1],134,'2',{z:40,w:800})+vT(X[2],134,'7',{z:40,w:800})+vT(80,134,'−',{z:40,w:800})+'<line x1="96" y1="150" x2="262" y2="150" stroke="'+VXC.ink+'" stroke-width="4"/>';
+   var R=['2','2','5'];[2,1,0].forEach(function(i,c){var k=vE(p,3.8+c*1.4,4.3+c*1.4);s+=vT(X[i],192,R[i],{z:40,w:800,c:VXC.ok,op:k,tr:vPop(X[i],178,k)})});
+   return s+vH(318,190,'12−7=5',{z:15,c:VXC.soft,op:vE(p,3.8,4.2)*(1-vE(p,5.2,5.4))})}},
+ {cap:'סדר פעולות',sub:'קודם כפל וחילוק, ואחר כך חיבור וחיסור.',d:7,r:function(p){var k=vE(p,1,1.6),k2=vE(p,2.6,3.2),k3=vE(p,4,4.6);
+   var s=(k>0?'<rect x="146" y="56" width="138" height="62" rx="14" fill="#fff6c9" stroke="'+VXC.h+'" stroke-width="3" opacity="'+k+'"/>':'')+vT(180,102,'3 + 4 × 2',{z:44,w:800});
+   if(k2>0)s+=vT(215,150,'8',{z:34,w:800,c:VXC.h,op:k2,tr:vPop(215,140,k2)})+'<path d="M215 120 L215 '+(120+8*k2)+'" stroke="'+VXC.h+'" stroke-width="3"/>';
+   return s+vT(180,200,'3 + 8 = 11',{z:34,w:800,c:VXC.ok,op:k3,tr:vPop(180,190,k3)})}},
+ {cap:'בעיה מילולית בשלבים',sub:'קוראים, מסמנים את המספרים, ומחליטים: הוסיפו לו או לקחו ממנו?',d:9,r:function(p){
+   var k=vE(p,1,1.6),s='<rect x="20" y="16" width="320" height="86" rx="16" fill="#fff" stroke="'+VXC.line+'" stroke-width="3"/>';
+   function n(v,c){return '<tspan fill="'+(k>0?c:VXC.ink)+'" font-weight="800">'+v+'</tspan>'}
+   s+=vH(326,50,'לליאור היו '+n(30,VXC.t)+' מדבקות. הוא קיבל '+n(35,VXC.ok),{a:'start',z:17,w:600});
+   s+=vH(326,82,'ונתן '+n(20,VXC.u)+' לאחיו. כמה נשארו לו?',{a:'start',z:17,w:600});
+   var a=vE(p,2.6,3.2),b=vE(p,4.4,5);
+   s+=vH(330,140,'קיבל ← מוסיפים',{a:'start',z:15,c:VXC.ok,op:a})+vT(100,140,'30 + 35 = 65',{z:24,w:800,op:a});
+   s+=vH(330,186,'נתן ← מורידים',{a:'start',z:15,c:VXC.u,op:b})+vT(100,186,'65 − 20 = 45',{z:24,w:800,op:b});
+   return s}}]},
+3:{t:'תחנה 3: זוויות',sc:[
+ {cap:'מה זו זווית?',sub:'שתי קרניים שיוצאות מאותה נקודה. הנקודה הזו נקראת קודקוד.',d:6.5,r:function(p){var cx=110,cy=170,k1=vE(p,.4,1.2),k2=vE(p,1.2,2),k3=vE(p,2.4,3);
+   var s=vRay(cx,cy,190,0,VXC.ink,5,k1)+vRay(cx,cy,180,40,VXC.ink,5,k2)+(k3>0?vArc(cx,cy,40,0,40,VXC.t).replace('opacity=".28"','opacity="'+(.28*k3)+'"'):'');
+   var pu=p>3.2?1+.25*Math.sin((p-3.2)*6):1;s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(6*pu)+'" fill="'+VXC.u+'"/>';
+   return s+vH(cx,cy+30,'קודקוד',{z:18,c:VXC.u,op:vE(p,3.2,3.7)})+vH(300,150,'קרן',{z:16,c:VXC.soft,op:k1})+vH(250,70,'קרן',{z:16,c:VXC.soft,op:k2})}},
+ {cap:'זווית ישרה',sub:'כמו פינה של דף. מסמנים אותה בריבוע קטן.',d:6.5,r:function(p){var k=vE(p,.4,1.2),pc=vE(p,1.8,2.6),cl=vE(p,3.4,4);
+   var s=vPaper(70,180-0,pc*.9)+vRay(70,180,150,0,VXC.ink,5)+vRay(70,180,150,90,VXC.ink,5,k)+'<circle cx="70" cy="180" r="5" fill="'+VXC.ink+'"/>'+(k>=1?vSq(70,180,0,20,VXC.ok):'');
+   if(cl>0){var X=275,Y=110;s+='<g opacity="'+cl+'"><circle cx="'+X+'" cy="'+Y+'" r="52" fill="#fff" stroke="'+VXC.ink+'" stroke-width="4"/>';
+     for(var h=0;h<12;h++){var a=h*Math.PI/6;s+='<circle cx="'+(X+44*Math.sin(a)).toFixed(1)+'" cy="'+(Y-44*Math.cos(a)).toFixed(1)+'" r="2.5" fill="'+VXC.soft+'"/>'}
+     s+='<line x1="'+X+'" y1="'+Y+'" x2="'+X+'" y2="'+(Y-38)+'" stroke="'+VXC.ink+'" stroke-width="4" stroke-linecap="round"/><line x1="'+X+'" y1="'+Y+'" x2="'+(X+28)+'" y2="'+Y+'" stroke="'+VXC.ink+'" stroke-width="5" stroke-linecap="round"/>'+vSq(X,Y,0,10,VXC.ok)+'</g>'+vH(X,190,'בשעה 3:00',{z:16,c:VXC.soft,op:cl})}
+   return s}},
+ {cap:'זווית חדה',sub:'קטנה מזווית ישרה: סגורה יותר. כמו מקור של ציפור.',d:6.5,r:function(p){var a=90-50*vE(p,.8,2.4);
+   var s=vPaper(90,180,.55)+vArc(90,180,40,0,a,VXC.t)+vRay(90,180,170,0,VXC.ink,5)+vRay(90,180,170,a,VXC.t,5)+'<circle cx="90" cy="180" r="5" fill="'+VXC.ink+'"/>';
+   var k=vE(p,2.8,3.4);if(k>0)s+='<g opacity="'+k+'" transform="translate(270 110)"><circle cx="0" cy="0" r="30" fill="'+VXC.sun+'"/><circle cx="8" cy="-8" r="4" fill="'+VXC.ink+'"/><path d="M26 -6 L62 4 L26 12 Z" fill="#f08c00"/></g>';
+   return s+vH(300,168,'חדה',{z:22,w:800,c:VXC.t,op:k})}},
+ {cap:'זווית קהה',sub:'גדולה מזווית ישרה: פתוחה יותר. כמו מחשב נייד פתוח.',d:6.5,r:function(p){var a=90+45*vE(p,.8,2.4);
+   var s=vPaper(150,180,.55)+vArc(150,180,40,0,a,VXC.u)+vRay(150,180,170,0,VXC.ink,5)+vRay(150,180,150,a,VXC.u,5)+'<circle cx="150" cy="180" r="5" fill="'+VXC.ink+'"/>';
+   return s+vH(290,120,'קהה',{z:22,w:800,c:VXC.u,op:vE(p,2.8,3.4)})}},
+ {cap:'איך בודקים?',sub:'מניחים פינה של דף על הזווית. מתאימה בדיוק: ישרה. נכנסת: חדה. יוצאת: קהה.',d:9,r:function(p){var s='',D=[[45,'חדה',VXC.t],[90,'ישרה',VXC.ok],[130,'קהה',VXC.u]];
+   D.forEach(function(d,i){var cx=[262,150,62][i],cy=170,k=vE(p,.5+i*.4,1+i*.4),pc=vE(p,2+i*1.4,2.6+i*1.4);
+     s+='<g opacity="'+k+'">'+vPaper(cx,cy,pc*.9)+vArc(cx,cy,26,0,d[0],d[2])+vRay(cx,cy,64,0,VXC.ink,4)+vRay(cx,cy,64,d[0],d[2],4)+(d[0]===90?vSq(cx,cy,0,14,VXC.ok):'')+'</g>'+vH(cx+30,205,d[1],{z:19,w:800,c:d[2],op:vE(p,2.6+i*1.4,3+i*1.4)})});return s}},
+ {cap:'ריבוע ומלבן',sub:'בכל אחד מהם יש 4 זוויות ישרות.',d:6.5,r:function(p){var k=vE(p,.3,1),s='<rect x="40" y="60" width="110" height="110" fill="#e8efff" stroke="'+VXC.ink+'" stroke-width="4" opacity="'+k+'"/><rect x="190" y="80" width="140" height="90" fill="#ffecec" stroke="'+VXC.ink+'" stroke-width="4" opacity="'+k+'"/>';
+   [[40,170,0],[150,170,90],[150,60,180],[40,60,270],[190,170,0],[330,170,90],[330,80,180],[190,80,270]].forEach(function(c,i){if(p>1.4+i*.35)s+=vSq(c[0],c[1],c[2],14,VXC.ok)});
+   return s+vH(95,200,'ריבוע',{z:18,op:k})+vH(260,200,'מלבן',{z:18,op:k})}}]},
+4:{t:'תחנה 4: פירוק מספרים',sc:[
+ {cap:'פירוק סטנדרטי',sub:'כל ספרה לפי הבית שלה.',d:6.5,r:function(p){var s=vT(180,70,'3,472',{z:54,w:800}),P=[['3,000',VXC.th],['400',VXC.h],['70',VXC.t],['2',VXC.u]],x=24;
+   s+=vT(18,140,'',{});var str='';P.forEach(function(q,i){var k=vE(p,.8+i*.8,1.3+i*.8);str+=(i?'<tspan fill="'+VXC.soft+'" opacity="'+k+'"> + </tspan>':'')+'<tspan fill="'+q[1]+'" opacity="'+k+'">'+q[0]+'</tspan>'});
+   s+=vT(180,150,'<tspan fill="'+VXC.ink+'">=</tspan> '+str,{z:32,w:800});return s}},
+ {cap:'רואים את זה בקוביות',sub:'3 אלפים, 4 מאות, 7 עשרות ו־2 יחידות.',d:7,r:function(p){var s='',i;
+   for(i=0;i<3;i++){var k=vE(p,.3+i*.3,.7+i*.3);s+='<g opacity="'+k+'"><path d="M'+(300-i*36)+' 70 l14 -12 h30 l-14 12 z" fill="#c9b5ff" stroke="'+VXC.th+'" stroke-width="1.5"/><rect x="'+(300-i*36)+'" y="70" width="30" height="30" fill="#b59bff" stroke="'+VXC.th+'" stroke-width="1.5"/><path d="M'+(330-i*36)+' 70 l14 -12 v30 l-14 12 z" fill="#9a7cf5" stroke="'+VXC.th+'" stroke-width="1.5"/></g>'}
+   for(i=0;i<4;i++){var k2=vE(p,1.4+i*.25,1.8+i*.25);s+='<rect x="'+(300-i*34)+'" y="118" width="28" height="28" fill="#ffcf3f" stroke="#b8860b" stroke-width="1.5" opacity="'+k2+'"/>'}
+   for(i=0;i<7;i++){var k3=vE(p,2.6+i*.15,3+i*.15);s+='<rect x="'+(320-i*12)+'" y="160" width="8" height="30" rx="2" fill="#5b8def" stroke="#2346c4" stroke-width="1.2" opacity="'+k3+'"/>'}
+   for(i=0;i<2;i++){var k4=vE(p,3.9+i*.2,4.2+i*.2);s+='<circle cx="'+(220-i*14)+'" cy="182" r="5" fill="#ff5d5d" opacity="'+k4+'"/>'}
+   s+=vH(80,86,'3 אלפים',{z:18,c:VXC.th,op:vE(p,.6,1)})+vH(80,138,'4 מאות',{z:18,c:VXC.h,op:vE(p,1.8,2.2)})+vH(80,186,'7 עשרות, 2 יחידות',{z:18,c:VXC.t,op:vE(p,3.2,3.6)});return s}},
+ {cap:'פירוק לא סטנדרטי',sub:'פורטים מאה אחת ל־10 עשרות. אותו מספר, פירוק אחר!',d:8,r:function(p){var k=vE(p,1.4,2.4),k2=vE(p,3,3.6);
+   var s=vT(180,60,'3,000 + <tspan fill="'+VXC.h+'">400</tspan> + <tspan fill="'+VXC.t+'">70</tspan> + 2',{z:28,w:800});
+   if(k>0)s+='<path d="M186 70 Q 210 '+(110)+' 232 '+(70+40*k)+'" fill="none" stroke="'+VXC.h+'" stroke-width="3" opacity="'+k+'"/>'+vT(222,108,'100',{z:16,w:800,c:VXC.h,op:k,tr:'translate('+(18*k)+' '+(14*k)+')'});
+   s+=vT(180,170,'3,000 + <tspan fill="'+VXC.h+'">300</tspan> + <tspan fill="'+VXC.t+'">170</tspan> + 2',{z:28,w:800,op:k2,tr:vPop(180,160,k2)});
+   return s+vT(180,205,'= 3,472',{z:22,w:800,c:VXC.ok,op:vE(p,4.4,5)})}},
+ {cap:'בטבלה',sub:'אותו מספר אפשר לכתוב בכמה שורות שונות.',d:8,r:function(p){var x0=60,w=62,s='',H=[['אלפים',VXC.th],['מאות',VXC.h],['עשרות',VXC.t],['יחידות',VXC.u]],R=[[3,4,7,2],[3,3,17,2],[2,14,7,2]];
+   H.forEach(function(h,i){s+=vH(x0+i*w+w/2,36,h[0],{z:15,w:800,c:h[1]})});
+   s+='<rect x="'+x0+'" y="46" width="'+(4*w)+'" height="150" rx="10" fill="#fff" stroke="'+VXC.line+'" stroke-width="2"/>';
+   for(var i=1;i<4;i++)s+='<line x1="'+(x0+i*w)+'" y1="46" x2="'+(x0+i*w)+'" y2="196" stroke="'+VXC.line+'" stroke-width="2"/>';
+   R.forEach(function(r,j){var k=vE(p,.6+j*1.5,1.2+j*1.5);if(j)s+='<line x1="'+x0+'" y1="'+(46+j*50)+'" x2="'+(x0+4*w)+'" y2="'+(46+j*50)+'" stroke="'+VXC.line+'" stroke-width="2"/>';
+     r.forEach(function(v,i){s+=vT(x0+i*w+w/2,80+j*50,v,{z:26,w:800,c:H[i][1],op:k})});s+=vT(x0+4*w+36,80+j*50,'✓',{z:22,w:800,c:VXC.ok,op:vE(p,5.4+j*.4,5.8+j*.4)})});return s}},
+ {cap:'תמיד בודקים',sub:'מחברים את כל החלקים. יצא המספר? הפירוק נכון!',d:6.5,r:function(p){var k=vE(p,1.4,2),k2=vE(p,2.6,3.2);
+   return vT(180,80,'3,000 + 300 + 170 + 2',{z:30,w:800})+vT(180,140,'= 3,472',{z:40,w:800,c:VXC.ok,op:k,tr:vPop(180,128,k)})+
+   (k2>0?'<circle cx="180" cy="186" r="'+(20*k2)+'" fill="'+VXC.ok+'"/>'+vT(180,196,'✓',{z:28,w:800,c:'#fff',op:k2}):'')}}]}};
+var VX=null;
+function vxVoice(){try{return speechSynthesis.getVoices().filter(function(x){return /^(he|iw)/i.test(x.lang)})[0]||null}catch(e){return null}}
+function vxSay(t,done){if(!VX||!VX.voice||S.mute){done&&done();return}try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.rate=.92;var v=vxVoice();if(v)u.voice=v;
+  var fin=false,f=function(){if(fin)return;fin=true;done&&done()};u.onend=f;u.onerror=f;speechSynthesis.speak(u);setTimeout(f,Math.max(4000,t.length*110))}catch(e){done&&done()}}
+function playVX(st,auto){var D=VX_SC[st];if(!D)return startMission(st);
+  VX={st:st,auto:auto,i:0,t0:0,raf:0,paused:false,said:false,spoken:false,voice:S.vxVoice!==false&&'speechSynthesis' in window};
+  $('#vx-t').textContent=D.t;$('#vx-voice').hidden=!('speechSynthesis' in window);vxVoiceUI();
+  $('#vx-dots').innerHTML=D.sc.map(function(){return '<i></i>'}).join('');$('#vx').hidden=false;
+  if(!S.vxSeen)S.vxSeen={};S.vxSeen[st]=1;save();logEv({ev:'video',st:String(st),auto:auto?1:0});vxScene(0)}
+function vxScene(i){var D=VX_SC[VX.st],sc=D.sc[i];VX.i=i;VX.t0=performance.now();VX.spoken=!VX.voice;VX.paused=false;$('#vx-pp').textContent='⏸';
+  $('#vx-cap').textContent=sc.cap;$('#vx-sub').textContent=sc.sub;$$('#vx-dots i').forEach(function(d,k){d.className=k<i?'done':k===i?'on':''});
+  var last=i===D.sc.length-1;$('#vx-go').hidden=true;$('#vx-prev').disabled=!i;
+  if(VX.voice)setTimeout(function(){if(VX&&VX.i===i&&!VX.paused)vxSay(sc.say||(sc.cap+'. '+sc.sub),function(){if(VX&&VX.i===i)VX.spoken=true})},350);
+  cancelAnimationFrame(VX.raf);(function loop(){if(!VX)return;var p=(performance.now()-VX.t0)/1000;if(VX.paused){VX.raf=requestAnimationFrame(loop);return}
+    $('#vx-stage').innerHTML='<svg viewBox="0 0 360 220" role="img" aria-label="'+sc.cap+'" style="direction:ltr"><defs><marker id="vxa" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="'+VXC.h+'"/></marker></defs>'+sc.r(Math.min(p,sc.d))+'</svg>';
+    if(p>=sc.d&&VX.spoken){if(last){$('#vx-go').hidden=false;$('#vx-skip').hidden=true;return}vxScene(i+1);return}
+    VX.raf=requestAnimationFrame(loop)})()}
+function vxClose(go){if(!VX)return;var st=VX.st;cancelAnimationFrame(VX.raf);try{speechSynthesis.cancel()}catch(e){}VX=null;$('#vx').hidden=true;$('#vx-skip').hidden=false;if(go)startMission(st)}
+function vxVoiceUI(){var b=$('#vx-voice');b.textContent=VX&&VX.voice?'🔊 הקראה':'🔇 בלי הקראה';b.setAttribute('aria-pressed',VX&&VX.voice?'true':'false')}
+$('#vx-skip').onclick=function(){vxClose(VX&&VX.auto)};
+$('#vx-go').onclick=function(){vxClose(true)};
+$('#vx-prev').onclick=function(){if(VX&&VX.i>0){try{speechSynthesis.cancel()}catch(e){}vxScene(VX.i-1)}};
+$('#vx-again').onclick=function(){if(VX){try{speechSynthesis.cancel()}catch(e){}$('#vx-skip').hidden=false;vxScene(0)}};
+$('#vx-pp').onclick=function(){if(!VX)return;if(VX.paused){vxScene(VX.i)}else{VX.paused=true;VX.pauseAt=performance.now();try{speechSynthesis.cancel()}catch(e){}$('#vx-pp').textContent='▶'}};
+$('#vx-voice').onclick=function(){if(!VX)return;VX.voice=!VX.voice;S.vxVoice=VX.voice;save();vxVoiceUI();if(!VX.voice){try{speechSynthesis.cancel()}catch(e){}VX.spoken=true}else vxScene(VX.i)};
+document.addEventListener('keydown',function(e){if(VX&&e.key==='Escape')vxClose(false)});
 /* ---------- usage log (anonymous, to the game's own sheet) ---------- */
 var API_URL='https://script.google.com/macros/s/AKfycbzYytebNm5sSnQLWxv8Jr5EV1qobzKlxTizAsu6cjd4REeSa7YGq_9iDPsSPHwGEOW9fQ/exec';
 if(!S.did){S.did=Math.random().toString(36).slice(2,10);save()}
 function logEv(d){try{if(!API_URL||!/ugiyathakefel\.com$/.test(location.hostname))return;fetch(API_URL,{method:'POST',body:JSON.stringify(Object.assign({app:'heroes',action:'log',did:S.did},d)),keepalive:true}).catch(function(){})}catch(e){}}
 /* boot */
-window.__G={GENS:GENS,S:S,words:words,TM:TM,only:function(id){var g=genById(id);M={st:g.st,n:1,done:0,q:[g],retry:[],stars:0,res:[]};nextQ()}};
+window.__G={VX:VX_SC,GENS:GENS,S:S,words:words,TM:TM,only:function(id){var g=genById(id);M={st:g.st,n:1,done:0,q:[g],retry:[],stars:0,res:[]};nextQ()}};
 if(!S.name){try{var kp=(JSON.parse(localStorage.getItem('kefel-bakery-v1')||'{}')||{}).profile;if(kp&&kp.name){S.name=String(kp.name).slice(0,20);S.g=kp.g==='m'?'m':'f';gSel=S.g;save()}}catch(e){}}
 readCls();startUI();show('s-start');heroIntro(function(){var n=$('#st-name');if(n&&!S.name)n.focus()});
 })();
